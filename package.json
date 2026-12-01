@@ -1,0 +1,20 @@
+{
+  "name": "tangkap-ayam",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Game kuis multiplayer 3D: jawab benar untuk lari menangkap ayam",
+  "scripts": {
+    "start": "node server.js",
+    "bots": "node tools/bots.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0",
+    "ws": "^8.23.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

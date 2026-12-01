@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16301f">
+<title>Tangkap Ayam</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐔</text></svg>">
+<link rel="stylesheet" href="/css/player.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+</head>
+<body>
+
+<!-- gabung -->
+<section class="screen active" id="s-join">
+  <div class="join-box">
+    <div class="logo">🐔 Tangkap Ayam</div>
+    <input id="in-pin" inputmode="numeric" maxlength="6" placeholder="PIN game" autocomplete="off">
+    <input id="in-name" maxlength="16" placeholder="Nama kamu" autocomplete="nickname">
+    <button class="btn big" id="btn-next">Lanjut: buat karakter →</button>
+    <div class="err" id="join-err"></div>
+    <a class="host-link" href="/host">Mau jadi host? Buka panel host →</a>
+  </div>
+</section>
+
+<!-- buat karakter -->
+<section class="screen" id="s-make">
+  <div class="mk-top">
+    <div class="preview" id="mk-preview"><div class="pv-hint">Geser untuk memutar</div></div>
+    <button class="dice" id="btn-random" aria-label="Acak">🎲</button>
+  </div>
+  <div class="mk-opts" id="mk-opts"></div>
+  <div class="mk-bottom">
+    <div class="err" id="mk-err"></div>
+    <button class="btn big" id="btn-join">Gabung!</button>
+  </div>
+</section>
+
+<!-- lobby -->
+<section class="screen" id="s-lobby">
+  <div class="lobby-box">
+    <div class="preview small" id="lobby-preview"></div>
+    <h1>Kamu sudah masuk!</h1>
+    <div class="name-tag" id="lobby-name"></div>
+    <button class="btn ghost" id="btn-edit">✏️ Ubah karakter</button>
+    <div class="how">
+      <b>Cara main</b>
+      <div>🐔 Ayammu menunggu di ujung jalur</div>
+      <div>✅ Jawab <b>benar & cepat</b>: lari 3 langkah</div>
+      <div>🙂 Benar tapi agak lambat: 2 atau 1 langkah</div>
+      <div>❌ Salah / telat: diam di tempat</div>
+      <div>🏆 5 orang pertama yang menangkap ayam jadi juara</div>
+      <div class="muted small">Lihat layar utama ya!</div>
+    </div>
+  </div>
+</section>
+
+<!-- permainan -->
+<section class="screen" id="s-game">
+  <div class="strip">
+    <div class="track"><div class="trk-line"></div><div class="me-dot" id="me-dot">🏃</div><div class="hen">🐔</div></div>
+    <div class="strip-info"><span id="st-left">30 langkah lagi</span><span id="st-rank">#- </span><span id="st-score">0 poin</span></div>
+  </div>
+  <div class="body">
+    <div class="panel-wait" id="p-wait"><div class="big">👀</div><div class="t1" id="wait-title">Lihat layar utama!</div><div class="t2" id="wait-sub">Soal segera muncul…</div></div>
+    <div class="panel-q hidden" id="p-q">
+      <div class="quiz-top"><span id="q-meta">Soal 1/20</span><span id="q-time">15</span></div>
+      <div class="timer"><div id="q-bar"></div></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="answers" id="answers"></div>
+    </div>
+    <div class="panel-fb hidden" id="p-fb"></div>
+  </div>
+  <div class="countdown hidden" id="countdown">3</div>
+</section>
+
+<!-- selesai -->
+<section class="screen" id="s-end">
+  <div class="center">
+    <div class="place" id="end-place">#1</div>
+    <h1 id="end-title">Juara!</h1>
+    <div class="end-stats" id="end-stats"></div>
+    <div class="top3" id="top3"></div>
+    <p class="muted">Tunggu host untuk main lagi.</p>
+  </div>
+</section>
+
+<section class="screen" id="s-msg">
+  <div class="center"><h1 id="msg-title"></h1><p class="muted" id="msg-body"></p><button class="btn" id="msg-btn">Kembali</button></div>
+</section>
+
+<div class="conn hidden" id="conn">Menyambung ulang…</div>
+<script type="module" src="/js/player.js"></script>
+</body>
+</html>

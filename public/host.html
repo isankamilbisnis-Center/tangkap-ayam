@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host - Tangkap Ayam</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐔</text></svg>">
+<link rel="stylesheet" href="/css/host.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+<script src="/vendor/xlsx/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="v-login" class="view">
+  <form class="login-box" id="login-form">
+    <div class="brand">🐔 <b>Tangkap Ayam</b></div>
+    <h2>Masuk sebagai Host</h2>
+    <input type="email" id="lg-email" placeholder="Email" autocomplete="username" required>
+    <input type="password" id="lg-pass" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn big" type="submit" id="lg-btn">Masuk</button>
+    <div class="lg-err" id="lg-err"></div>
+    <a href="/" class="muted small">Peserta? Gabung di sini →</a>
+  </form>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section id="v-admin" class="view">
+  <header class="topbar">
+    <div class="brand">🐔 <b>Tangkap Ayam</b> <span class="muted">Panel Host</span></div>
+    <div class="top-actions">
+      <button class="btn ghost" id="btn-backup">⬇ Backup semua kuis</button>
+      <label class="btn ghost">⬆ Restore backup<input type="file" id="inp-restore" accept=".json" hidden></label>
+      <button class="btn ghost" id="btn-logout">Keluar</button>
+    </div>
+  </header>
+  <div class="admin-grid">
+    <aside class="panel">
+      <div class="panel-head"><h2>Kuis kamu</h2><button class="btn small" id="btn-new">+ Kuis baru</button></div>
+      <div id="quiz-list"></div>
+      <div class="settings">
+        <h3>Pengaturan game</h3>
+        <label>Jumlah soal per sesi <select id="set-total"></select></label>
+        <label>Jarak ke ayam (langkah) <select id="set-dist"></select></label>
+        <label>Game selesai setelah … orang dapat ayam <select id="set-win"></select></label>
+        <label>Waktu default per soal (detik) <input type="number" id="set-time" min="5" max="60"></label>
+        <p class="muted small" id="need-text"></p>
+        <p class="muted small">Jawab benar: lari 3 langkah (cepat), jogging 2 langkah, jalan 1 langkah (lambat). Salah atau telat: diam di tempat.</p>
+      </div>
+    </aside>
+    <main class="panel" id="editor">
+      <div class="empty-editor">Pilih kuis di kiri untuk mengedit, atau klik <b>▶ Main</b> untuk langsung mulai.</div>
+    </main>
+  </div>
+</section>
+
+<!-- ============ LOBBY ============ -->
+<section id="v-lobby" class="view">
+  <div class="lobby">
+    <div class="lobby-join">
+      <div class="join-step">Buka di HP atau laptop:</div>
+      <div class="join-url" id="join-url">-</div>
+      <div class="join-step">lalu masukkan PIN:</div>
+      <div class="pin" id="pin">------</div>
+      <img id="qr" alt="QR code untuk gabung">
+      <div class="muted small" id="lan-hint"></div>
+    </div>
+    <div class="lobby-players">
+      <div class="lobby-head">
+        <div><h2 id="lobby-title">Kuis</h2><div class="muted" id="lobby-sub"></div></div>
+        <div class="count"><span id="p-count">0</span><span class="muted">/<span id="p-max">100</span> pemain</span></div>
+      </div>
+      <div id="player-grid" class="player-grid"><div class="waiting">Menunggu pemain masuk…</div></div>
+      <div class="lobby-actions">
+        <button class="btn ghost" id="btn-cancel">✕ Batalkan room</button>
+        <button class="btn big" id="btn-start" disabled>🐔 Mulai Tangkap Ayam</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PERMAINAN ============ -->
+<section id="v-game" class="view">
+  <div id="scene"></div>
+  <div class="hud-top">
+    <div class="hud-pill" id="hud-pin">PIN ------</div>
+    <div class="hud-pill" id="hud-cam">🎥 Semua peserta</div>
+    <div class="hud-pill warn hidden" id="hud-end"></div>
+  </div>
+  <div class="qbox hidden" id="qbox">
+    <div class="qmeta"><span id="q-meta">Soal 1/20</span><b id="q-time">15</b><span id="q-ans">0/0 menjawab</span></div>
+    <div class="qtext" id="q-text"></div>
+    <div class="qbar"><div id="q-bar"></div></div>
+    <div class="qopts" id="q-opts"></div>
+  </div>
+  <div class="hud-board" id="board"></div>
+  <div class="hud-feed" id="feed"></div>
+  <div class="hud-controls" id="game-controls">
+    <button class="btn small ghost" data-mode="all">👥 Semua</button>
+    <button class="btn small ghost" data-mode="front">🏃 12 terdepan</button>
+    <button class="btn small ghost" id="btn-full">📋 Peringkat penuh</button>
+    <button class="btn small ghost" id="btn-skip">⏭ Lewati soal</button>
+    <button class="btn small danger" id="btn-end">⏹ Akhiri</button>
+  </div>
+  <div class="fullboard hidden" id="fullboard">
+    <div class="fb-head"><h2>📋 Peringkat Sementara</h2><span class="muted" id="fb-sub"></span><button class="btn small ghost" id="btn-full-close">✕ Tutup</button></div>
+    <div class="fb-grid" id="fb-grid"></div>
+  </div>
+  <div class="countdown hidden" id="countdown">3</div>
+
+  <div class="hidden" id="winners-ui">
+    <div class="winners"><h1>🏆 Para Penangkap Ayam</h1><div class="win-list" id="win-list"></div></div>
+    <div class="win-actions">
+      <button class="btn ghost" id="btn-home">← Kembali ke panel</button>
+      <button class="btn ghost" id="btn-table">📋 Tabel lengkap</button>
+      <button class="btn big" id="btn-again">🔁 Main lagi (pemain sama)</button>
+    </div>
+  </div>
+  <div class="table-panel hidden" id="table-panel">
+    <h2>📋 Hasil Lengkap</h2>
+    <div class="result-table-wrap"><table class="result-table" id="result-table"></table></div>
+    <div class="win-actions" style="position:static;margin-top:14px"><button class="btn" id="btn-table-close">Tutup</button></div>
+  </div>
+</section>
+
+<div class="modal hidden" id="modal"><div class="modal-box" id="modal-box"></div></div>
+<div class="toast hidden" id="toast"></div>
+
+<script type="module" src="/js/host.js"></script>
+</body>
+</html>
