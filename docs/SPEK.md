@@ -128,4 +128,5 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 - **Performa (laptop uji, 1280×720):** 50 pemain: kamera depan ±8–11 ms/frame, "Semua" ±13–16 ms. 100 pemain: kamera depan ±8–12 ms, "Semua" ±13–16 ms.
   Caranya: 1 tekstur & 1 material untuk semua orang; bayangan asli hanya untuk pelari & ayam; di mode "Semua" dengan >30 pemain, orang digambar sekaligus per jenis model (instancing) tanpa animasi, >40 pemain tanpa nomor dada/aksesoris, >16 pemain tanpa bayangan asli.
 - **Kualitas otomatis:** kalau rata-rata frame >22 ms selama 3 detik, grafis turun bertahap (matikan bayangan → resolusi 1x → penonton dikurangi separuh). Supaya laptop proyektor lemah tetap lancar.
+- **Uji di laptop pemilik (Chrome, 1920×919, 30 pemain online):** awal ±41 FPS, beberapa detik kemudian kualitas otomatis mematikan bayangan dan naik ke ±57 FPS.
 - Tema UI layar host: panel krem & bingkai kayu.
