@@ -62,3 +62,7 @@ Uji otomatis tanpa browser (host + jalannya game dicetak di terminal):
 
 Catatan paket gratis Render: server "tidur" setelah 15 menit tidak dipakai.
 Buka link host sekitar 1 menit sebelum acara supaya server bangun dulu.
+
+## Kredit
+
+Model karakter orang: **Mini Characters** oleh Kenney (www.kenney.nl), lisensi CC0. Lisensi ada di `public/models/LICENSE-kenney.txt`.

@@ -51,7 +51,9 @@ $('#in-name').onkeydown = e => { if (e.key === 'Enter') $('#btn-next').click(); 
 function renderOpts() {
   $('#mk-opts').innerHTML = LOOK_KEYS.map(k => {
     const o = LOOK[k], isColor = o.list[0].startsWith('#');
-    const items = o.list.map((v, i) => isColor
+    const items = o.list.map((v, i) => o.thumbs
+      ? `<button class="thumb ${look[k] === i ? 'sel' : ''}" data-k="${k}" data-i="${i}" aria-label="Karakter ${i + 1}"><img src="/models/thumbs/${v}.png" alt="" loading="lazy"></button>`
+      : isColor
       ? `<button class="sw ${look[k] === i ? 'sel' : ''}" style="background:${v}" data-k="${k}" data-i="${i}" aria-label="${o.label} ${i + 1}"></button>`
       : `<button class="pill ${look[k] === i ? 'sel' : ''}" data-k="${k}" data-i="${i}">${esc(v)}</button>`).join('');
     return `<div class="opt-row"><div class="lbl">${o.label}</div><div class="items">${items}</div></div>`;

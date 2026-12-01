@@ -6,7 +6,7 @@
 <title>Host - Tangkap Ayam</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐔</text></svg>">
 <link rel="stylesheet" href="/css/host.css">
-<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }</script>
 <script src="/vendor/xlsx/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -97,7 +97,7 @@
   <div class="hud-feed" id="feed"></div>
   <div class="hud-controls" id="game-controls">
     <button class="btn small ghost" data-mode="all">👥 Semua</button>
-    <button class="btn small ghost" data-mode="front">🏃 12 terdepan</button>
+    <button class="btn small ghost" data-mode="front">🏃 Kamera depan</button>
     <button class="btn small ghost" id="btn-full">📋 Peringkat penuh</button>
     <button class="btn small ghost" id="btn-skip">⏭ Lewati soal</button>
     <button class="btn small danger" id="btn-end">⏹ Akhiri</button>

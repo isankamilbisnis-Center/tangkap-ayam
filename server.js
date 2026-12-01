@@ -45,13 +45,14 @@ const PUBLIC_URL = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 
 
 const MOUNTS = [
   ['/vendor/three/', path.join(__dirname, 'node_modules', 'three', 'build')],
+  ['/vendor/three-addons/', path.join(__dirname, 'node_modules', 'three', 'examples', 'jsm')],
   ['/vendor/xlsx/', path.join(__dirname, 'node_modules', 'xlsx', 'dist')],
   ['/', path.join(__dirname, 'public')]
 ];
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json',
-  '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json'
+  '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json'
 };
 
 function lanUrls() {
@@ -79,7 +80,7 @@ function serveStatic(req, res, pathname) {
       if (!st.isFile()) continue;
       res.writeHead(200, {
         'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
-        'cache-control': prefix === '/' ? 'no-cache' : 'public, max-age=86400'
+        'cache-control': prefix === '/' && !pathname.startsWith('/models/') ? 'no-cache' : 'public, max-age=86400'
       });
       fs.createReadStream(file).pipe(res);
       return;

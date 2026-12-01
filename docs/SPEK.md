@@ -5,7 +5,7 @@ menuju ayamnya sendiri. Karakter cuma maju kalau jawaban soal di HP benar, dan m
 jawabnya makin jauh langkahnya. Lima orang pertama yang menangkap ayam jadi juara.
 Dokumen ini mencatat semua keputusan dari diskusi supaya MVP dan upgrade berikutnya tidak melenceng.
 
-Terakhir diperbarui: 1 Des 2026
+Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamera depan, arena balapan)
 
 ---
 
@@ -14,7 +14,7 @@ Terakhir diperbarui: 1 Des 2026
 | Topik | Keputusan |
 |---|---|
 | Konsep | Kuis multiplayer realtime ala Kahoot, sekonsep dengan Balapan Kuis (host + peserta gabung pakai PIN/QR) |
-| Karakter | Tiap peserta dapat **satu karakter orang** yang bisa dikreasikan sendiri: nama, warna kulit, **warna baju, model rambut, warna rambut, topi, aksesoris** |
+| Karakter | Tiap peserta dapat **satu karakter orang** yang bisa dikreasikan sendiri: nama, **pilih karakter (16 model)**, **warna tim** (nomor dada, label nama, syal ayam), **topi, aksesoris**. Model orang memakai paket gratis Kenney "Mini Characters" (lisensi CC0) yang sudah punya kerangka & animasi (diam, jalan, sprint, jatuh, angkat, pegang) |
 | Ayam | Jumlah ayam = jumlah peserta. Tiap orang punya ayamnya sendiri di ujung jalurnya. Ayam pakai syal sewarna baju pemiliknya |
 | Sifat ayam | **Ayam diam**, standby di garis finish (tidak kabur). Hanya kelihatan gelisah kalau pemiliknya sudah dekat |
 | Jawaban benar | Karakter maju. **Makin cepat menjawab, makin banyak langkah** (maksimal 3 langkah per soal) |
@@ -23,9 +23,9 @@ Terakhir diperbarui: 1 Des 2026
 | Jarak ke ayam | **30 langkah** (bisa diatur host) |
 | Menang | Yang sampai ke ayam = menangkap ayam. Urutan menangkap = urutan juara |
 | Akhir game | **Game berakhir begitu 5 orang menangkap ayam**, lalu muncul **scene juara 1–5** dan leaderboard. Game juga berakhir kalau soal habis atau semua pemain sudah menangkap ayamnya |
-| Gaya visual | **3D low-poly** (karakter chibi kepala besar, peternakan: rumput, pagar kayu, kandang merah). Boleh lebih berat, **asal tidak lag** |
+| Gaya visual | **3D low-poly yang hidup** seperti siaran lomba lari antar kampung: lintasan ber-kerb merah-putih, gapura MULAI & TANGKAP!, umbul-umbul, penonton bersorak di tribun, rumah kampung, pohon kelapa, bukit, bayangan asli, debu tiap langkah. Ayam tetap model lama. **Tidak boleh lag untuk 50 pemain** (disiapkan 100) |
 | Layar host | Seperti siaran balapan: kelihatan posisi semua peserta, siapa yang paling dekat ke ayam, leaderboard langkah + nilai |
-| Kamera host | **Awal permainan menampilkan semua peserta.** Setelah game jalan, menampilkan **12 jalur terdepan** saja (host bisa ganti ke "Semua") |
+| Kamera host | **Satu layar menghadap ke depan** (seperti kamera di belakang pelari): saat hitung mundur tampil **semua peserta**, begitu soal pertama muncul pindah ke **kamera depan 8 pelari terdepan** yang mengikuti rombongan. Kotak soal tampil di atas layar. Host bisa ganti "Semua" / "Kamera depan" |
 | Layar peserta (HP) | **Utamanya soal**, plus strip kecil: posisi karakter → ayam, sisa langkah, peringkat, nilai |
 | Kapasitas | MVP target 50 pemain, **disiapkan sampai 100 pemain** per room |
 | Akses host | Link host (`/host`) dan peserta (`/`) dipisah. Host **wajib login email + password** dari pengaturan Render (`HOST_EMAIL`, `HOST_PASSWORD`), tidak ditulis di kode |
@@ -73,7 +73,7 @@ Terakhir diperbarui: 1 Des 2026
 ### Layar host (laptop/proyektor)
 - Lapangan peternakan 3D low-poly: jalur tanah per peserta, garis start, penanda langkah tiap 5 langkah, sarang jerami + ayam di ujung tiap jalur, kandang merah, pagar kayu, pohon, awan.
 - Nama peserta selalu di atas karakternya.
-- **Mode kamera:** "Semua peserta" (awal permainan) dan "12 terdepan" (otomatis setelah soal pertama kalau peserta > 12). Peserta yang masuk/keluar 12 besar muncul/hilang dengan efek debu.
+- **Mode kamera:** "Semua peserta" (saat hitung mundur) dan "Kamera depan" 8 terdepan (otomatis begitu soal pertama muncul). Peserta yang masuk/keluar 8 besar muncul/hilang dengan efek debu.
 - Saat ada yang menangkap ayam, kamera menyorot sebentar ke jalurnya.
 - Panel kanan: **peringkat live 10 besar** (sisa langkah + nilai), tanda 🐔 untuk yang sudah menangkap.
 - Panel atas: nomor soal, teks soal, timer, jumlah yang sudah menjawab. Saat jeda: kunci jawaban.
@@ -109,7 +109,7 @@ Terakhir diperbarui: 1 Des 2026
 ## 6. Catatan hasil uji MVP (1 Des 2026)
 
 - Uji 100 bot di server lokal: 100 pemain masuk, soal serentak jalan, game berhenti tepat setelah juara ke-5 (jawaban sesudahnya ditolak, HP menampilkan "Juara sudah lengkap!"). Data ke host ±1,8 KB per kiriman, 5x/detik.
-- Performa layar host (laptop uji): 100 pemain mode "Semua" ±10 ms/frame, mode "12 terdepan" ±6,5 ms/frame (di atas 60 FPS).
+- Performa layar host versi MVP pertama (sebelum upgrade): 100 pemain mode "Semua" ±10 ms/frame, mode terdepan ±6,5 ms/frame. Angka versi upgrade ada di bagian 8.
   Supaya ringan, kalau lebih dari 16 jalur tampil ayam digambar sekaligus (instancing) tanpa bayangan, dan kalau lebih dari 36 jalur karakter digambar sebagai 1 mesh (tanpa ayunan tangan/kaki).
 - Kalau sampai game selesai belum ada yang menangkap ayam, panggung tetap menampilkan 5 besar (berdasarkan langkah terjauh), tanpa ayam.
 - Host bisa di-refresh di tengah permainan: layar otomatis melanjutkan room yang sama.
@@ -120,3 +120,12 @@ Terakhir diperbarui: 1 Des 2026
 - Repo: https://github.com/isankamilbisnis-Center/tangkap-ayam (publik), deploy otomatis dari branch `main` via Render Blueprint (paket gratis, Singapura).
 - Uji online 2 Des 2026: 100 bot masuk, game selesai tepat di juara ke-5; layar host 3D jalan di Chrome.
 - Login host aktif setelah `HOST_EMAIL` dan `HOST_PASSWORD` diisi di Render → Environment.
+
+## 8. Upgrade tampilan (2 Des 2026)
+
+- **Karakter orang:** model .glb Kenney Mini Characters (CC0, www.kenney.nl) di `public/models/` (±240 KB per model, hanya model yang dipilih peserta yang dimuat). Animasi: diam, jalan (1 langkah), sprint (2–3 langkah), jatuh (salah), geleng (telat), angkat & pegang ayam (menangkap), angguk (panggung tanpa ayam). Topi/kacamata/syal dibuat dari kode dan ditempel ke tulang kepala/badan; nomor dada berwarna tim.
+- **Momen tangkap:** pelari mengangkat ayam lalu berbalik menghadap kamera, kamera menyorot, bulu ayam beterbangan, penonton bersorak.
+- **Performa (laptop uji, 1280×720):** 50 pemain: kamera depan ±8–11 ms/frame, "Semua" ±13–16 ms. 100 pemain: kamera depan ±8–12 ms, "Semua" ±13–16 ms.
+  Caranya: 1 tekstur & 1 material untuk semua orang; bayangan asli hanya untuk pelari & ayam; di mode "Semua" dengan >30 pemain, orang digambar sekaligus per jenis model (instancing) tanpa animasi, >40 pemain tanpa nomor dada/aksesoris, >16 pemain tanpa bayangan asli.
+- **Kualitas otomatis:** kalau rata-rata frame >22 ms selama 3 detik, grafis turun bertahap (matikan bayangan → resolusi 1x → penonton dikurangi separuh). Supaya laptop proyektor lemah tetap lancar.
+- Tema UI layar host: panel krem & bingkai kayu.

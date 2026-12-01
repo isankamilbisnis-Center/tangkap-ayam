@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s);
 const SESSION = 'ta_host_session';
 const MEDAL = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
 const HAT_ICON = { Topi: '🧢', Kupluk: '🧶', Caping: '👒', Koboi: '🤠', Mahkota: '👑' };
-let field = null, Field3D = null;
+let field = null, Field3D = null, fieldReady = false;
 let roomInfo = null, game = null, players = [], names = new Map();
 let lastTick = null, questionOpen = false, autoMode = true, joinBase = location.origin;
 
@@ -139,7 +139,7 @@ function onMsg(m) {
       if (m.status === 'lobby') { resetGameUI(); show('v-lobby'); }
       break;
     case 'game_init': startGame(m); break;
-    case 'go': $('#countdown').innerHTML = 'MULAI!'; setTimeout(() => $('#countdown').classList.add('hidden'), 900); break;
+    case 'go': $('#countdown').innerHTML = 'MULAI!'; setTimeout(() => $('#countdown').classList.add('hidden'), 900); if (autoMode && field && fieldReady) setMode('front'); break;
     case 'q': onQuestion(m); break;
     case 'reveal': onReveal(m); break;
     case 'tk': onTick(m); break;
@@ -155,6 +155,7 @@ function resetGameUI() {
 }
 
 async function startGame(m) {
+  const recvAt = performance.now();
   game = m; names = new Map(m.players.map(p => [p.id, p]));
   resetGameUI();
   show('v-game');
@@ -170,13 +171,16 @@ async function startGame(m) {
     }
   }
   field.active = true;
-  field.setup(m.players, m.dist);
+  fieldReady = false;
+  $('#hud-cam').textContent = '⏳ Memuat karakter…';
+  await field.setup(m.players, m.dist);
+  fieldReady = true;
   autoMode = true;
-  setMode('all');
+  setMode(m.status === 'countdown' ? 'all' : 'front');
   feed(`🐔 ${m.players.length} peserta, ayam menunggu di <b>${m.dist} langkah</b>. Juara: <b>${m.winners}</b> orang pertama!`);
   if (m.status === 'countdown') {
     const cd = $('#countdown'); cd.classList.remove('hidden');
-    const endAt = performance.now() + m.startIn;
+    const endAt = recvAt + m.startIn;
     const step = () => {
       const left = Math.ceil((endAt - performance.now()) / 1000);
       if (left <= 0 || cd.classList.contains('hidden')) return;
@@ -210,7 +214,6 @@ function onReveal(m) {
     s.insertAdjacentHTML('beforeend', ` <i>(${m.counts?.[i] ?? 0})</i>`);
   });
   // setelah soal pertama, kamera pindah ke jalur terdepan saja
-  if (autoMode && field && field.players.size > 12 && field.mode === 'all') setMode('front');
 }
 function animate() {
   requestAnimationFrame(animate);
@@ -233,7 +236,7 @@ function feed(html, big) {
 let lastBoard = 0;
 function onTick(m) {
   lastTick = m;
-  if (!field || !game) return;
+  if (!field || !game || !fieldReady) return;
   field.update(m, questionOpen);
   $('#q-ans').textContent = `${m.ans}/${m.act} menjawab`;
   for (const e of m.ev || []) {
@@ -278,7 +281,7 @@ function showResults(m) {
   questionOpen = false;
   if (m.players) for (const p of m.players) if (!names.has(p.id)) names.set(p.id, p);
   $('#fullboard').classList.add('hidden'); $('#qbox').classList.add('hidden'); $('#hud-end').classList.add('hidden');
-  $('#board').classList.add('hidden'); $('#game-controls').classList.add('hidden'); $('#countdown').classList.add('hidden');
+  $('#board').classList.add('hidden'); $('#game-controls').classList.add('hidden'); $('#feed').innerHTML = ''; $('#countdown').classList.add('hidden');
   show('v-game');
   const results = m.results;
   const top = results.slice(0, 5), anyCatch = top.some(r => r.place);
