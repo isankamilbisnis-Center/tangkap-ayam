@@ -81,7 +81,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 @media (max-width:900px){.lobby{grid-template-columns:1fr}}
 .lobby-join{background:linear-gradient(160deg,#ffe066,#8fd16a);color:#1b1b1b;padding:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
 .join-step{font-size:18px;font-weight:600}
-.join-url{font-size:clamp(15px,1.9vw,26px);font-weight:900;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.55);padding:6px 14px;border-radius:10px}
+.join-url{font-size:clamp(14px,1.6vw,24px);font-weight:900;max-width:100%;overflow-wrap:anywhere;background:rgba(255,255,255,.55);padding:6px 14px;border-radius:10px}
 .pin{font-size:76px;font-weight:900;letter-spacing:6px;line-height:1}
 #qr{width:230px;height:230px;background:#fff;border-radius:12px;padding:8px;margin-top:10px}
 .lobby-join .muted{color:#4a3d00}

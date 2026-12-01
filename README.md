@@ -4,6 +4,8 @@ Game kuis multiplayer 3D ala Kahoot (sampai 100 pemain). Tiap peserta punya kara
 menuju ayamnya sendiri. Jawab benar dan cepat supaya larinya jauh. Lima orang pertama yang menangkap ayam jadi juara.
 Spek lengkap dan keputusan desain ada di `docs/SPEK.md`.
 
+**Online:** https://tangkap-ayam.onrender.com (peserta) • https://tangkap-ayam.onrender.com/host (host)
+
 ## Jalankan di laptop
 
 Butuh Node.js 18 ke atas.

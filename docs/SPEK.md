@@ -113,3 +113,10 @@ Terakhir diperbarui: 1 Des 2026
   Supaya ringan, kalau lebih dari 16 jalur tampil ayam digambar sekaligus (instancing) tanpa bayangan, dan kalau lebih dari 36 jalur karakter digambar sebagai 1 mesh (tanpa ayunan tangan/kaki).
 - Kalau sampai game selesai belum ada yang menangkap ayam, panggung tetap menampilkan 5 besar (berdasarkan langkah terjauh), tanpa ayam.
 - Host bisa di-refresh di tengah permainan: layar otomatis melanjutkan room yang sama.
+
+## 7. Online
+
+- Peserta: https://tangkap-ayam.onrender.com • Host: https://tangkap-ayam.onrender.com/host
+- Repo: https://github.com/isankamilbisnis-Center/tangkap-ayam (publik), deploy otomatis dari branch `main` via Render Blueprint (paket gratis, Singapura).
+- Uji online 2 Des 2026: 100 bot masuk, game selesai tepat di juara ke-5; layar host 3D jalan di Chrome.
+- Login host aktif setelah `HOST_EMAIL` dan `HOST_PASSWORD` diisi di Render → Environment.
