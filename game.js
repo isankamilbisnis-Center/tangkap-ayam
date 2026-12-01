@@ -16,7 +16,8 @@ const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 // langkah dari sisa waktu saat menjawab benar
-export function stepsFor(frac) { return frac >= 0.6 ? 3 : frac >= 0.3 ? 2 : 1; }
+// langkah per jawaban: benar & cepat (sisa waktu >= 50%) = 3 (soal bonus: 5), benar lebih lambat = 2, salah = 1, tidak menjawab = 0
+export function stepsFor(correct, frac, bonus) { return !correct ? 1 : frac >= 0.5 ? (bonus ? 5 : 3) : 2; }
 
 function sanitizeQuiz(q) {
   if (!q || typeof q !== 'object' || !Array.isArray(q.questions)) return null;
@@ -259,6 +260,7 @@ export class GameServer {
     for (const p of room.players.values()) this.resetPlayer(p);
     room.totalQ = room.settings.total;
     room.winnersTarget = Math.min(room.settings.winners, room.players.size);
+    room.bonusSet = this.pickBonus(room.totalQ);
     room.qn = 0; room.cur = null; room.catches = 0; room.endAt = null; room.results = null; room.events = [];
     room.status = 'countdown';
     room.startAt = Date.now() + COUNTDOWN_MS;
@@ -270,6 +272,14 @@ export class GameServer {
     room.dirty = true;
   }
 
+  // soal bonus: sekitar 1 dari 5 soal, diacak, tidak pernah soal pertama, tidak berurutan
+  pickBonus(total) {
+    const want = Math.max(1, Math.round(total / 5)), set = new Set();
+    const pool = shuffle(Array.from({ length: Math.max(0, total - 1) }, (_, i) => i + 2));
+    for (const n of pool) { if (set.size >= want) break; if (!set.has(n - 1) && !set.has(n + 1)) set.add(n); }
+    return set;
+  }
+
   curQ(room) { return room.quiz.questions[room.cur.idx]; }
 
   nextQuestion(room, now) {
@@ -279,7 +289,7 @@ export class GameServer {
     const q = room.quiz.questions[idx];
     const limit = q.time || room.settings.time;
     room.qn++;
-    room.cur = { idx, limit, start: now, deadline: now + limit * 1000, lastAnswerAt: 0, counts: q.options.map(() => 0) };
+    room.cur = { idx, limit, start: now, deadline: now + limit * 1000, lastAnswerAt: 0, counts: q.options.map(() => 0), bonus: room.bonusSet?.has(room.qn) || false };
     room.status = 'question';
     for (const p of room.players.values()) p.ans = null;
     this.toHost(room, this.hostQuestion(room, now));
@@ -290,11 +300,11 @@ export class GameServer {
 
   hostQuestion(room, now) {
     const q = this.curQ(room);
-    return { t: 'q', n: room.qn, of: room.totalQ, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now), status: room.status };
+    return { t: 'q', n: room.qn, of: room.totalQ, bonus: room.cur.bonus, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now), status: room.status };
   }
   playerQuestion(room, now) {
     const q = this.curQ(room);
-    return { t: 'question', n: room.qn, of: room.totalQ, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now) };
+    return { t: 'question', n: room.qn, of: room.totalQ, bonus: room.cur.bonus, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now) };
   }
 
   answer(room, p, choice, now) {
@@ -303,26 +313,24 @@ export class GameServer {
     const correct = choice === q.answer;
     const frac = clamp((cur.deadline - now) / (cur.limit * 1000), 0, 1);
     p.ans = choice; p.answered++; cur.lastAnswerAt = now; cur.counts[choice]++;
-    let steps = 0, points = 0;
+    const bonus = !!cur.bonus;
+    let steps = stepsFor(correct, frac, bonus), points = 0;
     if (correct) {
-      steps = stepsFor(frac);
-      points = Math.round(500 + 500 * frac);
+      points = Math.round((500 + 500 * frac) * (bonus ? 2 : 1));
       p.correct++; p.score += points;
-      const before = p.pos;
-      p.pos = Math.min(room.settings.dist, p.pos + steps);
-      steps = p.pos - before;
-      p.lastSteps = steps;
-      if (p.pos >= room.settings.dist && !p.place) {
-        p.place = ++room.catches; p.caughtAt = now;
-        room.events.push({ k: 'catch', id: p.id, s: steps, pl: p.place });
-        if (room.catches >= room.winnersTarget && !room.endAt) { room.endAt = now + END_DELAY_MS; room.freezeAfter = true; }
-      } else room.events.push({ k: 'ok', id: p.id, s: steps });
-    } else {
-      room.events.push({ k: 'no', id: p.id });
     }
+    const before = p.pos;
+    p.pos = Math.min(room.settings.dist, p.pos + steps);
+    steps = p.pos - before;
+    p.lastSteps = steps;
+    if (p.pos >= room.settings.dist && !p.place) {
+      p.place = ++room.catches; p.caughtAt = now;
+      room.events.push({ k: 'catch', id: p.id, s: steps, pl: p.place, ok: correct ? 1 : 0 });
+      if (room.catches >= room.winnersTarget && !room.endAt) { room.endAt = now + END_DELAY_MS; room.freezeAfter = true; }
+    } else room.events.push({ k: correct ? 'ok' : 'no', id: p.id, s: steps, b: bonus && correct && steps >= 4 ? 1 : 0 });
     this.rank(room);
     this.toPlayer(p, {
-      t: 'feedback', correct, timeout: false, steps, points, answerText: q.options[q.answer],
+      t: 'feedback', correct, timeout: false, steps, points, bonus, answerText: q.options[q.answer],
       caught: !!p.place, me: this.meInfo(room, p)
     });
     room.dirty = true;

@@ -475,13 +475,14 @@ export class Field3D {
     this.order = m.c.map(r => r[0]);
     for (const e of m.ev || []) {
       const d = this.players.get(e.id); if (!d) continue;
-      if (e.k === 'ok' || e.k === 'catch') { d.nextSteps = e.s; this.setIcon(d, '+' + e.s, 1500, e.s >= 3 ? '#ffd166' : '#8ef0a0'); }
+      if (e.k === 'ok' || e.k === 'catch') { d.nextSteps = e.s; this.setIcon(d, '+' + e.s, 1600, e.s >= 5 ? '#ff8c42' : e.s >= 3 ? '#ffd166' : '#8ef0a0'); }
+      if (e.b) { this.cheer = Math.max(this.cheer, 1.5); if (d.slot >= 0) this.fx.dust(d.runner.disp + 0.5, this.laneZ(d.slot), 2.2); }
       if (e.k === 'catch') {
         this.setPlace(d, e.pl);
         if (d.slot >= 0) this.focus = { id: d.id, until: performance.now() + 4200 };
         this.cheer = 3;
       }
-      if (e.k === 'no') { d.runner.play('stumble'); this.setIcon(d, '💫', 1600); }
+      if (e.k === 'no') { d.nextSteps = e.s; this.setIcon(d, '😅', 1600); }
       if (e.k === 'to') { d.runner.play('scratch'); this.setIcon(d, '❓', 2000); }
     }
     for (const [id, pos, score, place, on, ans] of m.c) {

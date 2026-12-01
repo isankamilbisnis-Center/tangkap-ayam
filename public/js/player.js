@@ -166,7 +166,8 @@ function openQuestion(m) {
   if ($('#s-game').classList.contains('active') === false) show('s-game');
   $('#countdown').classList.add('hidden');
   qAnswered = false;
-  $('#q-meta').textContent = `Soal ${m.n}/${m.of}`;
+  $('#q-meta').textContent = `Soal ${m.n}/${m.of}` + (m.bonus ? ' • ⭐ BONUS: cepat & benar = 5 langkah!' : '');
+  $('#p-q').classList.toggle('bonus', !!m.bonus);
   $('#q-text').textContent = m.text;
   qLimit = m.limit * 1000; qDeadline = performance.now() + m.remain;
   qCount = m.options.length;
@@ -189,7 +190,7 @@ function answer(i) {
   vibrate(30);
 }
 
-const MOVE = { 3: ['🏃💨', 'Lari 3 langkah!'], 2: ['🏃', 'Jogging 2 langkah'], 1: ['🚶', 'Jalan 1 langkah'] };
+const MOVE = { 5: ['⭐🏃💨', 'BONUS! Lari 5 langkah!'], 4: ['🏃💨', 'Lari kencang!'], 3: ['🏃💨', 'Lari 3 langkah!'], 2: ['🏃', 'Jogging 2 langkah'], 1: ['🚶', 'Jalan 1 langkah'] };
 function onFeedback(m) {
   qAnswered = true;
   setMe(m.me);
@@ -205,7 +206,7 @@ function onFeedback(m) {
     f.innerHTML = `<div class="big">⏰</div><div class="t1">Waktu habis!</div><div class="t2">Karaktermu garuk-garuk kepala 🤔</div><div class="t2">Jawaban: ${esc(m.answerText)}</div>`;
   } else {
     f.className = 'panel-fb no';
-    f.innerHTML = `<div class="big">❌</div><div class="t1">Salah, kesandung!</div><div class="t2">Diam di tempat dulu</div>`;
+    f.innerHTML = `<div class="big">❌</div><div class="t1">Salah!</div><div class="t2">Tetap maju pelan 1 langkah 🚶</div><div class="t2">${Math.max(0, dist - m.me.pos)} langkah lagi ke ayam</div>`;
     vibrate([80, 40, 80]);
   }
   showPanel('p-fb');

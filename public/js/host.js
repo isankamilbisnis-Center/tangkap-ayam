@@ -199,6 +199,9 @@ function onQuestion(m) {
   const box = $('#qbox');
   box.classList.remove('hidden', 'reveal');
   $('#q-meta').textContent = `Soal ${m.n}/${m.of}`;
+  $('#q-bonus').classList.toggle('hidden', !m.bonus);
+  box.classList.toggle('bonus', !!m.bonus);
+  if (m.bonus && m.status !== 'reveal') feed('⭐ <b>SOAL BONUS!</b> Jawab cepat & benar = lari 5 langkah!', true);
   $('#q-text').textContent = m.text;
   qLimit = m.limit * 1000; qDeadline = performance.now() + m.remain;
   qOptsCount = m.options.length;
@@ -241,6 +244,7 @@ function onTick(m) {
   $('#q-ans').textContent = `${m.ans}/${m.act} menjawab`;
   for (const e of m.ev || []) {
     const p = names.get(e.id); if (!p) continue;
+    if (e.b) feed(`⭐ <b>${esc(p.name)}</b> dapat bonus, lari 5 langkah!`);
     if (e.k === 'catch') feed(`🐔 <b>${esc(p.name)}</b> menangkap ayamnya! ${MEDAL[e.pl - 1] || ''} Juara ${e.pl}`, true);
   }
   const end = $('#hud-end');

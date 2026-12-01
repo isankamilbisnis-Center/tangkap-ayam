@@ -17,8 +17,9 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 | Karakter | Tiap peserta dapat **satu karakter orang** yang bisa dikreasikan sendiri: nama, **pilih karakter (16 model)**, **warna tim** (nomor dada, label nama, syal ayam), **topi, aksesoris**. Model orang memakai paket gratis Kenney "Mini Characters" (lisensi CC0) yang sudah punya kerangka & animasi (diam, jalan, sprint, jatuh, angkat, pegang) |
 | Ayam | Jumlah ayam = jumlah peserta. Tiap orang punya ayamnya sendiri di ujung jalurnya. Ayam pakai syal sewarna baju pemiliknya |
 | Sifat ayam | **Ayam diam**, standby di garis finish (tidak kabur). Hanya kelihatan gelisah kalau pemiliknya sudah dekat |
-| Jawaban benar | Karakter maju. **Makin cepat menjawab, makin banyak langkah** (maksimal 3 langkah per soal) |
-| Jawaban salah / tidak menjawab | **Diam di tempat, tidak pernah mundur.** Salah: karakter kesandung. Waktu habis: karakter garuk-garuk kepala |
+| Langkah per soal (diubah 2 Des 2026) | **Benar & cepat** (sisa waktu ≥ 50%) = **3 langkah**, **benar tapi lebih lambat** = **2 langkah**, **salah** = **1 langkah** (tetap maju pelan), **tidak menjawab** = diam |
+| Soal bonus ⭐ | ±1 dari 5 soal (acak, tidak pernah soal pertama, tidak berurutan) jadi **soal bonus**: benar & cepat = **5 langkah** dan **poin dobel**. Diumumkan di layar host & HP |
+| Tidak menjawab | **Diam di tempat, tidak pernah mundur.** Karakter geleng-geleng kepala |
 | Jumlah soal | **20 soal per sesi** (bisa diatur host) |
 | Jarak ke ayam | **30 langkah** (bisa diatur host) |
 | Menang | Yang sampai ke ayam = menangkap ayam. Urutan menangkap = urutan juara |
@@ -44,17 +45,16 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 3. Host klik "Mulai". Layar host menampilkan **semua peserta** berjejer di garis start, masing-masing dengan ayamnya di ujung jalur, lalu hitung mundur.
 4. **Semua peserta dapat soal yang sama di waktu yang sama** (seperti Kahoot). Soal tampil di HP; layar host menampilkan teks soal, sisa waktu, dan jumlah yang sudah menjawab.
 5. Begitu peserta menjawab, karakternya langsung bereaksi di layar host:
-   - Benar, sisa waktu ≥ 60%: **lari 3 langkah**
-   - Benar, sisa waktu ≥ 30%: **jogging 2 langkah**
-   - Benar, lebih lambat: **jalan 1 langkah**
-   - Salah: **kesandung**, tetap di tempat
-   - Waktu habis: **garuk kepala**, tetap di tempat
+   - Benar, sisa waktu ≥ 50%: **lari 3 langkah** (soal bonus: **lari kencang 5 langkah**)
+   - Benar, lebih lambat: **jogging 2 langkah**
+   - Salah: **jalan 1 langkah** (ikon 😅)
+   - Waktu habis: **geleng kepala**, tetap di tempat
 6. Soal selesai kalau waktu habis atau semua sudah menjawab. Lalu tampil kunci jawaban ±3 detik, kemudian soal berikutnya.
 7. Peserta yang langkahnya mencapai 30 **menangkap ayamnya** (karakter melompat menangkap, ayam diangkat ke atas kepala). Urutan menangkap ditentukan oleh waktu menjawab.
 8. Setelah orang ke-5 menangkap ayam, game selesai ±4 detik kemudian (supaya animasinya kelihatan). Tampil **panggung juara 1–5** (karakter berdiri di podium sambil memegang ayam) + tabel peringkat lengkap.
 
 ### Nilai dan peringkat
-- Nilai per jawaban benar: 500–1000, makin cepat makin tinggi (sama seperti Balapan Kuis).
+- Nilai per jawaban benar: 500–1000, makin cepat makin tinggi (soal bonus: dobel, 1000–2000). Jawaban salah: 0 poin tapi tetap 1 langkah.
 - Peringkat: yang sudah menangkap ayam diurutkan dari yang paling dulu menangkap. Sisanya diurutkan dari langkah terbanyak, lalu nilai tertinggi.
 - Soal diacak, tidak diulang selama bank soal cukup (juga antar-ronde "Main lagi" di room yang sama).
 
@@ -130,3 +130,8 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 - **Kualitas otomatis:** kalau rata-rata frame >22 ms selama 3 detik, grafis turun bertahap (matikan bayangan → resolusi 1x → penonton dikurangi separuh). Supaya laptop proyektor lemah tetap lancar.
 - **Uji di laptop pemilik (Chrome, 1920×919, 30 pemain online):** awal ±41 FPS, beberapa detik kemudian kualitas otomatis mematikan bayangan dan naik ke ±57 FPS.
 - Tema UI layar host: panel krem & bingkai kayu.
+
+## 9. Aturan langkah baru & soal bonus (2 Des 2026)
+
+- Uji 50 bot (20 soal, ayam 30 langkah): soal 3, 6, 11 jadi soal bonus; tercatat 33 kali lari 5 langkah; game selesai di soal 15 begitu juara ke-5 menangkap ayam.
+- Karena jawaban salah tetap maju 1 langkah, semua peserta pasti bergerak tiap soal. Penentu juara tetap kecepatan & ketepatan menjawab.

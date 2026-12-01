@@ -223,7 +223,7 @@ export class Person {
 }
 
 // ---------------- pelari: gerak per langkah + reaksi ----------------
-const SPEED = { 1: 1.5, 2: 2.8, 3: 4.4 };   // langkah per detik: jalan / jogging / lari
+const SPEED = { 1: 1.5, 2: 2.8, 3: 4.4, 4: 6.5 };   // langkah per detik: jalan / jogging / lari / lari bonus
 export class PersonRunner {
   constructor(kit, look, num) {
     this.ch = new Person(kit, look, num);
@@ -235,7 +235,7 @@ export class PersonRunner {
   moveTo(target, steps) {
     if (target <= this.disp) { this.target = target; return; }
     this.target = target;
-    const s = Math.max(1, Math.min(3, steps || 1));
+    const s = Math.max(1, Math.min(4, steps || 1));
     this.speed = SPEED[s]; this.amp = s >= 3 ? 1 : s === 2 ? 0.75 : 0.5;
     if (this.act === 'stumble' || this.act === 'scratch') this.act = null;
   }

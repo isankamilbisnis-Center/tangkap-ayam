@@ -400,7 +400,7 @@ export function initAdmin(opts) {
     };
     saveSettings(ns);
     const fast = Math.ceil(ns.dist / 3);
-    $('#need-text').innerHTML = `<b>${ns.total} soal</b> per sesi, ayam di <b>${ns.dist} langkah</b>. Yang selalu benar & cepat (3 langkah/soal) menangkap ayam di soal ke-${fast}${fast > ns.total ? ' <b style="color:#ff6b6b">(lebih dari jumlah soal, tambah soal atau kurangi jarak)</b>' : ''}. Game selesai setelah <b>${ns.winners} orang</b> menangkap ayam.`;
+    $('#need-text').innerHTML = `<b>${ns.total} soal</b> per sesi, ayam di <b>${ns.dist} langkah</b>. Yang selalu benar & cepat (3 langkah/soal, bonus 5) menangkap ayam sekitar soal ke-${fast}${fast > ns.total ? ' <b style="color:#ff6b6b">(lebih dari jumlah soal, tambah soal atau kurangi jarak)</b>' : ''}. Game selesai setelah <b>${ns.winners} orang</b> menangkap ayam.`;
   };
   ['#set-total', '#set-dist', '#set-win', '#set-time'].forEach(id => { $(id).onchange = upd; });
   upd();
