@@ -1,6 +1,7 @@
 import { Net } from './net.js';
 import { initAdmin, toast, modal, esc } from './admin.js';
 import { shirtColor, LOOK } from './look.js';
+import { sfx, startMusic, stopMusic, musicLevel, bindMuteButton } from './sound.js';
 
 const $ = s => document.querySelector(s);
 const SESSION = 'ta_host_session';
@@ -11,6 +12,8 @@ let roomInfo = null, game = null, players = [], names = new Map();
 let lastTick = null, questionOpen = false, autoMode = true, joinBase = location.origin;
 
 function show(id) {
+  // lagu jalan di lobby & permainan, berhenti di panel admin/login
+  if (id === 'v-lobby' || id === 'v-game') startMusic(); else stopMusic();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
   if (field) field.active = id === 'v-game';
 }
@@ -195,6 +198,7 @@ async function startGame(m) {
     const step = () => {
       const left = Math.ceil((endAt - performance.now()) / 1000);
       if (left <= 0 || cd.classList.contains('hidden')) return;
+      if (cd.dataset.n !== String(left)) { cd.dataset.n = left; sfx.tick(); }
       cd.innerHTML = `${left}<small>Siap-siap tangkap ayammu!</small>`;
       requestAnimationFrame(step);
     };
@@ -217,6 +221,7 @@ function onReady(m) {
   const step = () => {
     const left = Math.ceil((endAt - performance.now()) / 1000);
     if (left <= 0 || cd.classList.contains('hidden')) return;
+    if (cd.dataset.n !== String(left)) { cd.dataset.n = left; sfx.tick(); }
     cd.innerHTML = `${left}<small>${label}</small>`;
     readyTimer = requestAnimationFrame(step);
   };
@@ -224,6 +229,7 @@ function onReady(m) {
 }
 function onQuestion(m) {
   questionOpen = m.status !== 'reveal';
+  if (questionOpen) { sfx.go(); musicLevel(0.55); }
   if (questionOpen) { $('#countdown').classList.add('hidden'); cancelAnimationFrame(readyTimer); }
   const box = $('#qbox');
   box.classList.remove('hidden', 'reveal');
@@ -237,6 +243,7 @@ function onQuestion(m) {
   $('#q-opts').innerHTML = m.options.map((o, i) => `<span data-i="${i}"><i>${m.type === 'BS' ? (i ? '✖' : '✔') : 'ABCD'[i]}</i>${esc(o)}</span>`).join('');
 }
 function onReveal(m) {
+  musicLevel(1);
   questionOpen = false;
   $('#qbox').classList.add('reveal');
   $('#q-time').textContent = '✔';
@@ -276,6 +283,8 @@ function onTick(m) {
   badge.classList.toggle('all', all && questionOpen);
   for (const e of m.ev || []) {
     const p = names.get(e.id); if (!p) continue;
+    if (e.b) sfx.bonus();
+    if (e.k === 'catch') { sfx.catch(); sfx.cheer(); }
     if (e.b) feed(`⭐ <b>${esc(p.name)}</b> dapat bonus, lari 5 langkah!`);
     if (e.k === 'catch') feed(`🐔 <b>${esc(p.name)}</b> menangkap ayamnya! ${MEDAL[e.pl - 1] || ''} Juara ${e.pl}`, true);
   }
@@ -314,6 +323,7 @@ function renderFullBoard(m) {
 
 // ---------- hasil ----------
 function showResults(m) {
+  musicLevel(1); setTimeout(() => sfx.fanfare(), 300);
   questionOpen = false;
   if (m.players) for (const p of m.players) if (!names.has(p.id)) names.set(p.id, p);
   $('#fullboard').classList.add('hidden'); $('#qbox').classList.add('hidden'); $('#hud-end').classList.add('hidden');
@@ -330,3 +340,6 @@ function showResults(m) {
   if (field && game) field.showPodium(results);
   else $('#table-panel').classList.remove('hidden');
 }
+
+bindMuteButton($('#btn-sound-game'));
+bindMuteButton($('#btn-sound-lobby'));

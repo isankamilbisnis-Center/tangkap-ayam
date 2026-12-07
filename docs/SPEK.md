@@ -144,3 +144,11 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 - **Tombol host:** "▶ Lanjutkan" (tutup soal sekarang / lewati kunci jawaban / langsung mulai soal) dan "⏸ Tahan" (setelah kunci jawaban tidak otomatis lanjut, misalnya MC mau membahas jawaban; lanjut lagi dengan klik Lanjutkan).
 - **HP peserta:** di atas soal ada tampilan 3D kecil berisi **karakter dia sendiri dan ayamnya saja** (tanpa pemain lain, penonton, atau bayangan) di jalur bertanda jarak. Karakter berlari sesuai langkah yang didapat, geleng kepala kalau telat, menangkap & mengangkat ayam kalau sampai. Di bawahnya: sisa langkah, peringkat, poin. Kalau HP tidak mendukung 3D, otomatis pakai strip 2D.
 - Uji 50 bot (20 soal, 30 langkah): 16 soal dimainkan, tiap soal diawali hitung mundur, game berhenti tepat di juara ke-5. Tahan & Lanjutkan dicoba di browser.
+
+## 11. Lagu & efek suara (7 Des 2026)
+
+- Semua suara dibuat langsung oleh browser (Web Audio), **tanpa file & tanpa hak cipta**: lagu latar ceria 8 bar (komposisi sendiri, 132 bpm, melodi + bas + ketukan) dan efek "chiptune".
+- **Layar host (proyektor):** lagu jalan di lobby & selama permainan (dikecilkan saat soal berjalan supaya suara MC terdengar), bunyi tik tiap hitung mundur, bunyi "mulai" saat soal muncul, efek bonus ⭐, fanfare + petok ayam + sorak penonton saat ada yang menangkap ayam, fanfare juara di panggung. Efek benar/salah per peserta tidak dibunyikan di host (50 orang sekaligus akan berisik).
+- **HP peserta:** efek saja, tanpa lagu (supaya puluhan HP tidak saling tumpuk): klik jawaban, benar (naik), salah (turun), telat, bonus, tik hitung mundur, fanfare saat menangkap ayam.
+- Tombol 🔊/🔇 di host (lobby & pojok kiri atas permainan) dan di HP (strip info); pilihan diingat browser.
+- Browser hanya mengizinkan suara setelah ada klik/sentuhan pertama; di host itu otomatis terjadi saat klik "▶ Main".

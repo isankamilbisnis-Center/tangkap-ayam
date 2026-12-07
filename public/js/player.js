@@ -1,5 +1,6 @@
 import { Net } from './net.js';
 import { LOOK, LOOK_KEYS, randomLook, sanitizeLook, shirtColor } from './look.js';
+import { sfx, bindMuteButton } from './sound.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -184,6 +185,7 @@ function waitPanel(icon, title, sub) {
 
 let qDeadline = 0, qLimit = 1, qAnswered = true, qCount = 0;
 function openQuestion(m) {
+  sfx.go();
   cancelAnimationFrame(readyRaf); $('#p-wait').classList.remove('ready');
   if ($('#s-game').classList.contains('active') === false) show('s-game');
   $('#countdown').classList.add('hidden');
@@ -208,6 +210,7 @@ function answer(i) {
   if (qAnswered || i >= qCount) return;
   qAnswered = true;
   net.send({ t: 'answer', c: i });
+  sfx.answer();
   document.querySelectorAll('.ans').forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add('picked'); });
   vibrate(30);
 }
@@ -226,6 +229,7 @@ function onReady(m) {
   cancelAnimationFrame(readyRaf);
   const step = () => {
     const l = Math.ceil((endAt - performance.now()) / 1000);
+    if ($('#p-wait .big').textContent !== String(l) && l > 0) sfx.tick();
     $('#p-wait .big').textContent = l > 0 ? l : '🚀';
     if (l > 0 && !$('#p-wait').classList.contains('hidden')) readyRaf = requestAnimationFrame(step);
   };
@@ -239,7 +243,8 @@ function onFeedback(m) {
     if (m.timeout) runView.react('timeout');
     else syncRun(m.me, m.steps);
   }
-  if (m.caught) { caughtPanel(m.me.place); vibrate([80, 50, 80, 50, 200]); return; }
+  if (m.caught) { caughtPanel(m.me.place); sfx.catch(); setTimeout(() => sfx.fanfare(), 700); vibrate([80, 50, 80, 50, 200]); return; }
+  if (m.timeout) sfx.timeout(); else if (m.correct && m.steps >= 5) sfx.bonus(); else if (m.correct) sfx.correct(); else sfx.wrong();
   const f = $('#p-fb');
   if (m.correct) {
     const [ic, txt] = MOVE[m.steps] || ['🙂', 'Sudah di depan ayam'];
@@ -295,3 +300,5 @@ function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {
 // cegah zoom tak sengaja (ketuk dua kali / cubit) di HP
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+
+bindMuteButton($('#btn-sound'));

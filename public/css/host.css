@@ -220,3 +220,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 #v-game .hud-controls .btn.go{background:#2ecc71;color:#fff;border:2px solid #1d8f4e;box-shadow:0 3px 0 #1d8f4e;font-size:15px;padding:8px 16px}
 #v-game .hud-controls #btn-hold.on{background:#ff8c42;color:#fff;border-color:#c4561a}
 .countdown small{-webkit-text-stroke:0;background:#fff6e3;color:#4a2c12;border:3px solid #8b5a2b;box-shadow:0 4px 0 #6b4220;border-radius:14px;padding:6px 18px;margin-top:6px;font-size:30px;text-shadow:none}
+
+.sound-btn{cursor:pointer;font-size:18px!important;line-height:1}
+.sound-btn.off{opacity:.6}
+.lobby-head .sound-btn{margin-left:auto;margin-right:12px;font-size:22px!important;padding:8px 12px}

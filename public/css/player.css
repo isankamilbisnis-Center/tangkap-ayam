@@ -102,3 +102,7 @@ button,input{font:inherit}
 .runview:not(.hidden) ~ .body .t2{font-size:16px;margin-top:6px}
 .panel-wait.ready .big{font-size:96px!important;color:var(--yellow);text-shadow:0 5px 0 #0006}
 @media (max-height:640px){.runview{height:24vh}}
+
+.sound-btn{border:0;background:#21452d;color:#fff;border-radius:10px;font-size:16px;padding:2px 8px;cursor:pointer;touch-action:manipulation}
+.sound-btn.off{opacity:.55}
+.strip-info{align-items:center}
