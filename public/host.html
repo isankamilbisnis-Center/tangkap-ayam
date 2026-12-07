@@ -88,7 +88,7 @@
     <div class="hud-pill warn hidden" id="hud-end"></div>
   </div>
   <div class="qbox hidden" id="qbox">
-    <div class="qmeta"><span id="q-meta">Soal 1/20</span><b id="q-time">15</b><span id="q-ans">0/0 menjawab</span></div>
+    <div class="qmeta"><span id="q-meta">Soal 1/20</span><b id="q-time">15</b><span id="q-ans" class="ans-badge">0/0 sudah jawab</span></div>
     <div class="qbonus hidden" id="q-bonus">⭐ SOAL BONUS • jawab cepat &amp; benar = lari 5 langkah!</div>
     <div class="qtext" id="q-text"></div>
     <div class="qbar"><div id="q-bar"></div></div>
@@ -100,7 +100,8 @@
     <button class="btn small ghost" data-mode="all">👥 Semua</button>
     <button class="btn small ghost" data-mode="front">🏃 Kamera depan</button>
     <button class="btn small ghost" id="btn-full">📋 Peringkat penuh</button>
-    <button class="btn small ghost" id="btn-skip">⏭ Lewati soal</button>
+    <button class="btn small ghost" id="btn-hold" title="Jangan otomatis lanjut setelah kunci jawaban">⏸ Tahan</button>
+    <button class="btn small go" id="btn-next" title="Tutup soal sekarang / lanjut ke soal berikutnya">▶ Lanjutkan</button>
     <button class="btn small danger" id="btn-end">⏹ Akhiri</button>
   </div>
   <div class="fullboard hidden" id="fullboard">

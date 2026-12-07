@@ -111,9 +111,10 @@ function onMsg(m) {
     case 'question': openQuestion(m); break;
     case 'feedback': onFeedback(m); break;
     case 'wait': setMe(m.me); waitPanel('✅', 'Jawaban sudah terkirim', 'Tunggu soal berikutnya…'); break;
-    case 'reveal': onReveal(m); break;
+    case 'reveal': onReveal(m); syncRun(m.me); break;
+    case 'ready': onReady(m); break;
     case 'over': qAnswered = true; setMe(m.me); waitPanel('🏁', 'Juara sudah lengkap!', 'Permainan selesai. Lihat layar utama.'); break;
-    case 'caught': setMe(m.me); caughtPanel(m.place); break;
+    case 'caught': setMe(m.me); syncRun(m.me); caughtPanel(m.place); break;
     case 'end': showEnd(m); break;
     case 'kicked': endSession('Kamu dikeluarkan dari room', 'Hubungi host kalau ini salah.'); break;
     case 'closed': endSession('Room sudah ditutup', 'Terima kasih sudah main!'); break;
@@ -128,13 +129,33 @@ function endSession(title, body) {
 $('#msg-btn').onclick = () => show('s-join');
 
 // ---------------- permainan ----------------
+// tampilan 3D karakter sendiri + ayam (kalau HP tidak kuat 3D, pakai strip 2D)
+let runView = null; // null = belum dicoba, false = tidak didukung
+async function setupRunView(pos) {
+  if (runView === null) {
+    try { const { RunView } = await import('./runview3d.js'); runView = new RunView(); }
+    catch (e) { console.warn('3D tidak tersedia', e); runView = false; }
+  }
+  $('#run-view').classList.toggle('hidden', !runView);
+  document.querySelector('.track').classList.toggle('hidden', !!runView);
+  if (!runView) return;
+  runView.mount($('#run-view'));
+  await runView.setup(look, dist, pos);
+}
+function syncRun(x, steps) {
+  if (!runView || !runView.runner || !x) return;
+  if (x.pos > runView.runner.target + 0.01) runView.moveTo(x.pos, steps || x.pos - runView.runner.target);
+  if (x.place) runView.react('catch');
+}
+
 function startGame(m) {
   editing = false; dist = m.dist;
   $('#me-dot').style.background = shirtColor(look);
   setMe(m.me);
   showPanel('p-wait');
-  waitPanel('👀', 'Lihat layar utama!', 'Karaktermu sudah di garis start.');
+  waitPanel('👀', 'Siap-siap!', 'Karaktermu sudah di garis start. Soal pertama muncul setelah hitung mundur.');
   show('s-game');
+  setupRunView(m.me?.pos || 0).then(() => syncRun(me));
   if (m.status === 'countdown') {
     const cd = $('#countdown'); cd.classList.remove('hidden');
     const endAt = performance.now() + m.startIn;
@@ -157,12 +178,13 @@ window.addEventListener('resize', () => me && setMe(me));
 
 function showPanel(id) { for (const p of ['p-wait', 'p-q', 'p-fb']) $('#' + p).classList.toggle('hidden', p !== id); }
 function waitPanel(icon, title, sub) {
-  showPanel('p-wait');
+  showPanel('p-wait'); $('#p-wait').classList.remove('ready');
   $('#p-wait .big').textContent = icon; $('#wait-title').textContent = title; $('#wait-sub').textContent = sub;
 }
 
 let qDeadline = 0, qLimit = 1, qAnswered = true, qCount = 0;
 function openQuestion(m) {
+  cancelAnimationFrame(readyRaf); $('#p-wait').classList.remove('ready');
   if ($('#s-game').classList.contains('active') === false) show('s-game');
   $('#countdown').classList.add('hidden');
   qAnswered = false;
@@ -191,9 +213,32 @@ function answer(i) {
 }
 
 const MOVE = { 5: ['⭐🏃💨', 'BONUS! Lari 5 langkah!'], 4: ['🏃💨', 'Lari kencang!'], 3: ['🏃💨', 'Lari 3 langkah!'], 2: ['🏃', 'Jogging 2 langkah'], 1: ['🚶', 'Jalan 1 langkah'] };
+// hitung mundur 3 detik sebelum soal berikutnya
+let readyRaf = 0;
+function onReady(m) {
+  qAnswered = true;
+  setMe(m.me || me);
+  showPanel('p-wait');
+  $('#p-wait').classList.add('ready');
+  $('#wait-title').textContent = `Soal ${m.n}/${m.of}`;
+  $('#wait-sub').textContent = m.bonus ? '⭐ SOAL BONUS! Cepat & benar = lari 5 langkah!' : 'Siap-siap jawab ya!';
+  const endAt = performance.now() + m.remain;
+  cancelAnimationFrame(readyRaf);
+  const step = () => {
+    const l = Math.ceil((endAt - performance.now()) / 1000);
+    $('#p-wait .big').textContent = l > 0 ? l : '🚀';
+    if (l > 0 && !$('#p-wait').classList.contains('hidden')) readyRaf = requestAnimationFrame(step);
+  };
+  step();
+  vibrate(20);
+}
 function onFeedback(m) {
   qAnswered = true;
   setMe(m.me);
+  if (runView) {
+    if (m.timeout) runView.react('timeout');
+    else syncRun(m.me, m.steps);
+  }
   if (m.caught) { caughtPanel(m.me.place); vibrate([80, 50, 80, 50, 200]); return; }
   const f = $('#p-fb');
   if (m.correct) {

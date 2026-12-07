@@ -7,6 +7,7 @@ export const MAX_PLAYERS = 100;
 const TICK_MS = 100;
 const COUNTDOWN_MS = 5000;
 const REVEAL_MS = 3500;
+const READY_MS = 3000;          // hitung mundur sebelum tiap soal berikutnya
 const END_DELAY_MS = 4500;     // jeda setelah juara terakhir menangkap, supaya animasinya kelihatan
 const HOST_SEND_MS = 200;
 
@@ -114,6 +115,8 @@ export class GameServer {
         this.send(ws, this.gameInit(room));
         if (room.cur) this.send(ws, this.hostQuestion(room, Date.now()));
         if (room.status === 'reveal') this.send(ws, this.revealMsg(room));
+        if (room.status === 'ready') this.send(ws, this.readyMsg(room, Date.now()));
+        this.send(ws, { t: 'hold', on: !!room.hold });
         room.dirty = true;
       }
       if (room.status === 'ended') this.send(ws, { t: 'results', results: room.results, players: this.playerList(room) });
@@ -126,6 +129,22 @@ export class GameServer {
       room.lastActive = Date.now();
       if (m.t === 'host_start' && room.status === 'lobby') return this.startGame(room);
       if (m.t === 'host_skip' && room.status === 'question') return this.closeQuestion(room, Date.now());
+      // Lanjutkan: tutup soal sekarang / langsung ke hitung mundur / langsung mulai soal
+      if (m.t === 'host_next') {
+        const now = Date.now();
+        room.hold = false;
+        if (room.status === 'question') this.closeQuestion(room, now);
+        else if (room.status === 'reveal') this.advance(room, now);
+        else if (room.status === 'ready') this.nextQuestion(room, now);
+        this.toHost(room, { t: 'hold', on: false });
+        return;
+      }
+      // Tahan: jeda setelah kunci jawaban (tidak otomatis lanjut) sampai host klik Lanjutkan
+      if (m.t === 'host_hold' && !['lobby', 'ended'].includes(room.status)) {
+        room.hold = !room.hold;
+        this.toHost(room, { t: 'hold', on: room.hold });
+        return;
+      }
       if (m.t === 'host_end' && !['lobby', 'ended'].includes(room.status)) return this.endGame(room);
       if (m.t === 'host_restart' && room.status === 'ended') return this.backToLobby(room);
       if (m.t === 'host_kick') {
@@ -250,6 +269,7 @@ export class GameServer {
       if (p.ans === null) this.toPlayer(p, this.playerQuestion(room, Date.now()));
       else this.toPlayer(p, { t: 'wait', n: room.qn, of: room.totalQ, me: this.meInfo(room, p) });
     }
+    if (room.status === 'ready') return this.toPlayer(p, this.readyMsg(room, Date.now()));
     if (room.status === 'reveal') this.toPlayer(p, { t: 'reveal', answerText: this.curQ(room).options[this.curQ(room).answer], me: this.meInfo(room, p) });
   }
 
@@ -261,6 +281,7 @@ export class GameServer {
     room.totalQ = room.settings.total;
     room.winnersTarget = Math.min(room.settings.winners, room.players.size);
     room.bonusSet = this.pickBonus(room.totalQ);
+    room.hold = false;
     room.qn = 0; room.cur = null; room.catches = 0; room.endAt = null; room.results = null; room.events = [];
     room.status = 'countdown';
     room.startAt = Date.now() + COUNTDOWN_MS;
@@ -281,6 +302,23 @@ export class GameServer {
   }
 
   curQ(room) { return room.quiz.questions[room.cur.idx]; }
+
+  readyMsg(room, now) {
+    const n = room.qn + 1;
+    return { t: 'ready', n, of: room.totalQ, bonus: room.bonusSet?.has(n) || false, remain: Math.max(0, room.readyUntil - now) };
+  }
+  // setelah kunci jawaban: selesai, atau hitung mundur 3 detik ke soal berikutnya
+  advance(room, now) {
+    const left = [...room.players.values()].some(p => !p.place);
+    if (room.endAt) return; // tunggu animasi tangkap selesai
+    if (!left || room.qn >= room.totalQ) { room.endAt = now + (left ? 1200 : END_DELAY_MS); return; }
+    room.status = 'ready';
+    room.readyUntil = now + READY_MS;
+    const msg = this.readyMsg(room, now);
+    this.toHost(room, msg);
+    for (const p of room.players.values()) if (!p.place) this.toPlayer(p, msg);
+    room.dirty = true;
+  }
 
   nextQuestion(room, now) {
     // antrian soal acak tanpa pengulangan (baru diulang kalau bank soal habis), berlaku juga antar-ronde
@@ -387,11 +425,10 @@ export class GameServer {
         const allIn = active.length > 0 && active.every(p => p.ans !== null);
         const nobody = active.length === 0;
         if (now > room.cur.deadline + 300 || (allIn && now - room.cur.lastAnswerAt > 900) || (nobody && !room.endAt)) this.closeQuestion(room, now);
-      } else if (room.status === 'reveal' && now >= room.revealUntil) {
-        const left = [...room.players.values()].some(p => !p.place);
-        if (room.endAt) { /* tunggu animasi tangkap selesai */ }
-        else if (!left || room.qn >= room.totalQ) { room.endAt = now + (left ? 1200 : END_DELAY_MS); }
-        else this.nextQuestion(room, now);
+      } else if (room.status === 'reveal' && now >= room.revealUntil && !room.hold) {
+        this.advance(room, now);
+      } else if (room.status === 'ready' && now >= room.readyUntil) {
+        this.nextQuestion(room, now);
       }
       if (room.status !== 'ended' && (room.dirty || now - room.lastHostSend > 1000) && now - room.lastHostSend >= HOST_SEND_MS) this.sendHostTick(room, now);
     }

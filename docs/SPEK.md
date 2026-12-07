@@ -135,3 +135,12 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 
 - Uji 50 bot (20 soal, ayam 30 langkah): soal 3, 6, 11 jadi soal bonus; tercatat 33 kali lari 5 langkah; game selesai di soal 15 begitu juara ke-5 menangkap ayam.
 - Karena jawaban salah tetap maju 1 langkah, semua peserta pasti bergerak tiap soal. Penentu juara tetap kecepatan & ketepatan menjawab.
+
+## 10. Jeda antar soal, kontrol host, karakter di HP (7 Des 2026)
+
+- **Hitung mundur 3 detik sebelum tiap soal berikutnya** (layar host & HP: "3… 2… 1…" + nomor soal, plus "⭐ SOAL BONUS" kalau soal bonus). Waktu jawab baru mulai setelah hitung mundur. Soal pertama tetap langsung muncul setelah hitung mundur awal game.
+- Alur tiap soal: soal → (semua sudah jawab atau waktu habis) → kunci jawaban ±3,5 detik → hitung mundur 3 detik → soal berikutnya. **Otomatis**.
+- **Angka "sudah jawab"** di kotak soal host: "✍️ 8/11 sudah jawab", berubah hijau "✅ Semua sudah jawab" saat lengkap.
+- **Tombol host:** "▶ Lanjutkan" (tutup soal sekarang / lewati kunci jawaban / langsung mulai soal) dan "⏸ Tahan" (setelah kunci jawaban tidak otomatis lanjut, misalnya MC mau membahas jawaban; lanjut lagi dengan klik Lanjutkan).
+- **HP peserta:** di atas soal ada tampilan 3D kecil berisi **karakter dia sendiri dan ayamnya saja** (tanpa pemain lain, penonton, atau bayangan) di jalur bertanda jarak. Karakter berlari sesuai langkah yang didapat, geleng kepala kalau telat, menangkap & mengangkat ayam kalau sampai. Di bawahnya: sisa langkah, peringkat, poin. Kalau HP tidak mendukung 3D, otomatis pakai strip 2D.
+- Uji 50 bot (20 soal, 30 langkah): 16 soal dimainkan, tiap soal diawali hitung mundur, game berhenti tepat di juara ke-5. Tahan & Lanjutkan dicoba di browser.

@@ -99,7 +99,16 @@ $('#btn-end').onclick = async () => {
   const ok = await modal('<h3>Akhiri permainan sekarang?</h3><p>Peringkat dihitung dari posisi saat ini.</p>', [{ label: 'Lanjut main', cls: 'ghost', value: false }, { label: 'Akhiri', cls: 'danger', value: true }]);
   if (ok) net.send({ t: 'host_end' });
 };
-$('#btn-skip').onclick = () => net.send({ t: 'host_skip' });
+$('#btn-next').onclick = () => net.send({ t: 'host_next' });
+$('#btn-hold').onclick = () => net.send({ t: 'host_hold' });
+let holding = false;
+function setHold(on) {
+  holding = on;
+  const b = $('#btn-hold');
+  b.classList.toggle('on', on);
+  b.textContent = on ? '⏸ Ditahan' : '⏸ Tahan';
+  if (on && !questionOpen) $('#q-time').textContent = '⏸';
+}
 $('#btn-again').onclick = () => net.send({ t: 'host_restart' });
 $('#btn-home').onclick = () => { net.send({ t: 'host_close' }); sessionStorage.removeItem(SESSION); roomInfo = null; show('v-admin'); };
 $('#btn-table').onclick = () => $('#table-panel').classList.remove('hidden');
@@ -141,6 +150,8 @@ function onMsg(m) {
     case 'game_init': startGame(m); break;
     case 'go': $('#countdown').innerHTML = 'MULAI!'; setTimeout(() => $('#countdown').classList.add('hidden'), 900); if (autoMode && field && fieldReady) setMode('front'); break;
     case 'q': onQuestion(m); break;
+    case 'ready': onReady(m); break;
+    case 'hold': setHold(m.on); break;
     case 'reveal': onReveal(m); break;
     case 'tk': onTick(m); break;
     case 'results': showResults(m); break;
@@ -150,7 +161,7 @@ function onMsg(m) {
 
 function resetGameUI() {
   $('#winners-ui').classList.add('hidden'); $('#table-panel').classList.add('hidden'); $('#fullboard').classList.add('hidden');
-  $('#qbox').classList.add('hidden'); $('#hud-end').classList.add('hidden');
+  $('#qbox').classList.add('hidden'); $('#hud-end').classList.add('hidden'); setHold(false);
   $('#board').classList.remove('hidden'); $('#game-controls').classList.remove('hidden'); $('#feed').innerHTML = '';
 }
 
@@ -194,8 +205,26 @@ async function startGame(m) {
 
 // ---------- soal ----------
 let qDeadline = 0, qLimit = 1, qOptsCount = 0;
+// hitung mundur 3 detik sebelum soal berikutnya
+let readyTimer = 0;
+function onReady(m) {
+  questionOpen = false;
+  $('#qbox').classList.add('hidden');
+  const cd = $('#countdown'); cd.classList.remove('hidden');
+  const endAt = performance.now() + m.remain;
+  const label = `Soal ${m.n}/${m.of}${m.bonus ? ' • ⭐ SOAL BONUS!' : ''}`;
+  cancelAnimationFrame(readyTimer);
+  const step = () => {
+    const left = Math.ceil((endAt - performance.now()) / 1000);
+    if (left <= 0 || cd.classList.contains('hidden')) return;
+    cd.innerHTML = `${left}<small>${label}</small>`;
+    readyTimer = requestAnimationFrame(step);
+  };
+  step();
+}
 function onQuestion(m) {
   questionOpen = m.status !== 'reveal';
+  if (questionOpen) { $('#countdown').classList.add('hidden'); cancelAnimationFrame(readyTimer); }
   const box = $('#qbox');
   box.classList.remove('hidden', 'reveal');
   $('#q-meta').textContent = `Soal ${m.n}/${m.of}`;
@@ -241,7 +270,10 @@ function onTick(m) {
   lastTick = m;
   if (!field || !game || !fieldReady) return;
   field.update(m, questionOpen);
-  $('#q-ans').textContent = `${m.ans}/${m.act} menjawab`;
+  const all = m.act > 0 && m.ans >= m.act;
+  const badge = $('#q-ans');
+  badge.textContent = all ? `✅ Semua sudah jawab (${m.ans}/${m.act})` : `✍️ ${m.ans}/${m.act} sudah jawab`;
+  badge.classList.toggle('all', all && questionOpen);
   for (const e of m.ev || []) {
     const p = names.get(e.id); if (!p) continue;
     if (e.b) feed(`⭐ <b>${esc(p.name)}</b> dapat bonus, lari 5 langkah!`);

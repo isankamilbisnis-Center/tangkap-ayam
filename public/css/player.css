@@ -90,3 +90,15 @@ button,input{font:inherit}
 .thumb.sel{border-color:var(--yellow);background:#3f7a52}
 .panel-q.bonus{background:linear-gradient(180deg,#5a3a0a,var(--bg) 40%)}
 .panel-q.bonus #q-meta{color:#ffd166}
+
+/* tampilan 3D karakter sendiri di atas soal */
+.runview{position:relative;height:min(30vh,250px);flex:none;background:#a9dcff;overflow:hidden;touch-action:manipulation}
+.runview canvas{display:block;width:100%!important;height:100%!important;pointer-events:none}
+#s-game .strip{padding-top:6px}
+.runview:not(.hidden)+.strip{padding-top:6px}
+.runview:not(.hidden) ~ .body .panel-fb .big,.runview:not(.hidden) ~ .body .panel-wait .big{font-size:52px}
+.runview:not(.hidden) ~ .body .t1{font-size:24px}
+.runview:not(.hidden) ~ .body .steps{font-size:34px}
+.runview:not(.hidden) ~ .body .t2{font-size:16px;margin-top:6px}
+.panel-wait.ready .big{font-size:96px!important;color:var(--yellow);text-shadow:0 5px 0 #0006}
+@media (max-height:640px){.runview{height:24vh}}

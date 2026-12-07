@@ -214,3 +214,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 @keyframes blink{to{filter:brightness(1.25)}}
 .qbox.bonus{border-color:#ff8c42;box-shadow:0 6px 0 #c4561a,0 0 0 4px #ffd16688,0 12px 30px #0005}
 .qbonus{display:inline-block;background:#ff8c42;color:#fff;font-weight:900;border-radius:10px;padding:3px 12px;margin-top:4px;font-size:clamp(13px,1.1vw,17px);animation:blink .6s infinite alternate}
+
+.ans-badge{background:#ffe8b8;color:#4a2c12;border:2px solid #e3c48a;border-radius:10px;padding:2px 10px;font-size:clamp(14px,1.2vw,19px)!important;font-weight:900;white-space:nowrap}
+.ans-badge.all{background:#2ecc71;color:#fff;border-color:#1d8f4e;animation:blink .6s infinite alternate}
+#v-game .hud-controls .btn.go{background:#2ecc71;color:#fff;border:2px solid #1d8f4e;box-shadow:0 3px 0 #1d8f4e;font-size:15px;padding:8px 16px}
+#v-game .hud-controls #btn-hold.on{background:#ff8c42;color:#fff;border-color:#c4561a}
+.countdown small{-webkit-text-stroke:0;background:#fff6e3;color:#4a2c12;border:3px solid #8b5a2b;box-shadow:0 4px 0 #6b4220;border-radius:14px;padding:6px 18px;margin-top:6px;font-size:30px;text-shadow:none}
