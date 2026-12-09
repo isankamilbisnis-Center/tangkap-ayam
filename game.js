@@ -20,6 +20,12 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = randomI
 // langkah per jawaban: benar & cepat (sisa waktu >= 50%) = 3 (soal bonus: 5), benar lebih lambat = 2, salah = 1, tidak menjawab = 0
 export function stepsFor(correct, frac, bonus) { return !correct ? 1 : frac >= 0.5 ? (bonus ? 5 : 3) : 2; }
 
+// gambar soal (opsional): data URL gambar, maks ±600 KB per gambar
+const IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const PATH_RE = /^\/quiz-img\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/;   // gambar bawaan di folder public/quiz-img
+const cleanImg = v => typeof v === 'string' && v.length < 800000 && (IMG_RE.test(v) || PATH_RE.test(v)) ? v : null;
+function withImg(q, x) { const img = cleanImg(x.img), imgAns = cleanImg(x.imgAns); if (img) q.img = img; if (imgAns) q.imgAns = imgAns; if (x.wajib === true) q.wajib = true; return q; }
+
 function sanitizeQuiz(q) {
   if (!q || typeof q !== 'object' || !Array.isArray(q.questions)) return null;
   const out = [];
@@ -31,14 +37,14 @@ function sanitizeQuiz(q) {
     const time = Number.isFinite(t) && t > 0 ? clamp(Math.round(t), 5, 60) : null;
     if (x.type === 'BS') {
       if (x.answer !== 0 && x.answer !== 1) continue;
-      out.push({ type: 'BS', text, options: ['Benar', 'Salah'], answer: x.answer, time });
+      out.push(withImg({ type: 'BS', text, options: ['Benar', 'Salah'], answer: x.answer, time }, x));
     } else {
       const raw = (Array.isArray(x.options) ? x.options : []).slice(0, 4).map(o => str(o, 120));
       if (!Number.isInteger(x.answer) || !raw[x.answer]) continue;
       const options = [], map = {};
       raw.forEach((o, i) => { if (o) { map[i] = options.length; options.push(o); } });
       if (options.length < 2) continue;
-      out.push({ type: 'PG', text, options, answer: map[x.answer], time });
+      out.push(withImg({ type: 'PG', text, options, answer: map[x.answer], time }, x));
     }
   }
   return out.length ? { title: str(q.title, 80) || 'Kuis', questions: out } : null;
@@ -270,7 +276,7 @@ export class GameServer {
       else this.toPlayer(p, { t: 'wait', n: room.qn, of: room.totalQ, me: this.meInfo(room, p) });
     }
     if (room.status === 'ready') return this.toPlayer(p, this.readyMsg(room, Date.now()));
-    if (room.status === 'reveal') this.toPlayer(p, { t: 'reveal', answerText: this.curQ(room).options[this.curQ(room).answer], me: this.meInfo(room, p) });
+    if (room.status === 'reveal') this.toPlayer(p, { t: 'reveal', answerText: this.curQ(room).options[this.curQ(room).answer], imgAns: this.curQ(room).imgAns || null, me: this.meInfo(room, p) });
   }
 
   // ---------------- PERMAINAN ----------------
@@ -280,6 +286,7 @@ export class GameServer {
     for (const p of room.players.values()) this.resetPlayer(p);
     // kalau kuis punya soal lebih sedikit dari pengaturan, sesi memakai semua soal kuis (tanpa mengulang)
     room.totalQ = Math.min(room.settings.total, room.quiz.questions.length);
+    room.sessionQ = this.buildSession(room);
     room.winnersTarget = Math.min(room.settings.winners, room.players.size);
     room.bonusSet = this.pickBonus(room.totalQ);
     room.hold = false;
@@ -321,10 +328,25 @@ export class GameServer {
     room.dirty = true;
   }
 
+  // susunan soal satu sesi: soal wajib selalu ikut, sisanya diambil dari antrean acak tanpa pengulangan
+  // (antrean berlanjut antar-ronde, baru diulang kalau bank soal habis). Urutan akhirnya diacak.
+  buildSession(room) {
+    const qs = room.quiz.questions;
+    const wajib = qs.map((q, i) => q.wajib ? i : -1).filter(i => i >= 0).slice(0, room.totalQ);
+    const others = qs.map((q, i) => q.wajib ? -1 : i).filter(i => i >= 0);
+    const pick = [];
+    while (pick.length < room.totalQ - wajib.length && others.length) {
+      if (!room.queue.length) room.queue = shuffle(others.slice());
+      const i = room.queue.pop();
+      if (!pick.includes(i)) pick.push(i);
+      else if (pick.length >= others.length) break;
+    }
+    return shuffle([...wajib, ...pick]);
+  }
+
   nextQuestion(room, now) {
-    // antrian soal acak tanpa pengulangan (baru diulang kalau bank soal habis), berlaku juga antar-ronde
-    if (!room.queue.length) room.queue = shuffle(room.quiz.questions.map((_, i) => i));
-    const idx = room.queue.pop();
+    if (!room.sessionQ || !room.sessionQ.length) room.sessionQ = this.buildSession(room);
+    const idx = room.sessionQ.pop();
     const q = room.quiz.questions[idx];
     const limit = q.time || room.settings.time;
     room.qn++;
@@ -339,11 +361,11 @@ export class GameServer {
 
   hostQuestion(room, now) {
     const q = this.curQ(room);
-    return { t: 'q', n: room.qn, of: room.totalQ, bonus: room.cur.bonus, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now), status: room.status };
+    return { t: 'q', n: room.qn, of: room.totalQ, bonus: room.cur.bonus, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now), status: room.status, img: q.img || null };
   }
   playerQuestion(room, now) {
     const q = this.curQ(room);
-    return { t: 'question', n: room.qn, of: room.totalQ, bonus: room.cur.bonus, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now) };
+    return { t: 'question', n: room.qn, of: room.totalQ, bonus: room.cur.bonus, type: q.type, text: q.text, options: q.options, limit: room.cur.limit, remain: Math.max(0, room.cur.deadline - now), img: q.img || null };
   }
 
   answer(room, p, choice, now) {
@@ -391,14 +413,14 @@ export class GameServer {
     this.toHost(room, this.revealMsg(room));
     for (const p of room.players.values()) {
       if (p.place) continue;
-      this.toPlayer(p, { t: 'reveal', answerText: q.options[q.answer], me: this.meInfo(room, p) });
+      this.toPlayer(p, { t: 'reveal', answerText: q.options[q.answer], imgAns: q.imgAns || null, me: this.meInfo(room, p) });
     }
     room.dirty = true;
   }
 
   revealMsg(room) {
     const q = this.curQ(room);
-    return { t: 'reveal', answer: q.answer, answerText: q.options[q.answer], counts: room.cur.counts, n: room.qn, of: room.totalQ };
+    return { t: 'reveal', answer: q.answer, answerText: q.options[q.answer], counts: room.cur.counts, n: room.qn, of: room.totalQ, imgAns: q.imgAns || q.img || null };
   }
 
   rank(room) {

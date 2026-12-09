@@ -106,3 +106,7 @@ button,input{font:inherit}
 .sound-btn{border:0;background:#21452d;color:#fff;border-radius:10px;font-size:16px;padding:2px 8px;cursor:pointer;touch-action:manipulation}
 .sound-btn.off{opacity:.55}
 .strip-info{align-items:center}
+
+.q-img{text-align:center;margin:4px 0}
+.q-img img{max-height:24vh;max-width:100%;border-radius:12px;border:3px solid var(--yellow)}
+.panel-fb .ans-img{max-height:22vh;max-width:80%;border-radius:12px;border:3px solid #fff;margin-top:10px}

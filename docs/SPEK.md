@@ -160,3 +160,9 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 - Versi Balapan Kuis memakai batch yang sama + 5 soal tambahan per batch (jadi 20).
 
 - **9 Des 2026 (v2):** semua soal jebakan di batch 1–5 diganti dengan soal buatan sendiri berkonteks sehari-hari Indonesia (cilok, grup WA, antrean bank, angkot, diskon, dll.), bukan teka-teki klasik yang beredar di internet. Soal pengetahuan umum & benar/salah tetap. Panel host otomatis mengganti batch versi lama yang tersimpan di browser.
+
+## Soal bergambar & soal wajib (9 Des 2026)
+
+- Soal bisa punya **gambar teka-teki** (tampil saat soal berjalan) dan **gambar jawaban** (tampil setelah dijawab / saat kunci jawaban dibuka). Di editor panel host ada tombol "🖼 Gambar soal" dan "✨ Gambar saat jawaban dibuka"; gambar otomatis dikecilkan (maks 640 px) dan disimpan di browser host, ikut di backup/restore.
+- **Soal wajib**: soal bertanda wajib pasti keluar di setiap sesi (posisinya diacak), tidak ikut tersisih saat soal dipilih acak.
+- Kuis bawaan Ice Breaking Batch 1–5 sekarang berisi 2 soal tebak gambar wajib: "Telinga siapakah ini?" (Ariel NOAH) dan "Hidung siapakah ini?" (Dian Sastrowardoyo). Foto dari pemilik project; wajah diblur kecuali telinga/hidung. File di `public/quiz-img/`.

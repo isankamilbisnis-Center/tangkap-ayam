@@ -193,6 +193,8 @@ function openQuestion(m) {
   $('#q-meta').textContent = `Soal ${m.n}/${m.of}` + (m.bonus ? ' • ⭐ BONUS: cepat & benar = 5 langkah!' : '');
   $('#p-q').classList.toggle('bonus', !!m.bonus);
   $('#q-text').textContent = m.text;
+  $('#pq-img').classList.toggle('hidden', !m.img);
+  if (m.img) $('#pq-img img').src = m.img;
   qLimit = m.limit * 1000; qDeadline = performance.now() + m.remain;
   qCount = m.options.length;
   const box = $('#answers');
@@ -267,6 +269,7 @@ function onReveal(m) {
   const f = $('#p-fb');
   if (f.classList.contains('hidden')) onFeedback({ correct: false, timeout: true, answerText: m.answerText, me: m.me });
   if (f.classList.contains('no') && !f.querySelector('.ansr')) f.insertAdjacentHTML('beforeend', `<div class="t2 ansr">Jawaban: ${esc(m.answerText)}</div>`);
+  if (m.imgAns && !f.querySelector('.ans-img')) f.insertAdjacentHTML('beforeend', `<img class="ans-img" src="${m.imgAns}" alt="Jawaban">`);
   if (!f.querySelector('.nxt')) f.insertAdjacentHTML('beforeend', `<div class="t2 nxt" style="opacity:.75">Soal berikutnya sebentar lagi…</div>`);
 }
 function caughtPanel(place) {

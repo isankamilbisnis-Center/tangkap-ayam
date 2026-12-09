@@ -69,7 +69,12 @@ export const SAMPLE_QUIZ = {
 const J = (text, options, answer) => PG(text, options, answer, 20);
 const U = (text, options, answer) => PG(text, options, answer, 15);
 const B = (text, benar) => BS(text, benar, 15);
-const batch = (n, questions) => ({ id: `builtin-icebreak-batch-${n}`, version: 2, title: `Ice Breaking Batch ${n} (Jebakan)`, questions });
+// 2 soal tebak gambar, WAJIB keluar di setiap sesi (posisinya diacak). Gambar di /quiz-img/.
+const TEBAK = [
+  { type: 'PG', text: 'Telinga siapakah ini?', options: ['Armand Maulana', 'Duta Sheila On 7', 'Ariel NOAH', 'Pasha Ungu'], answer: 2, time: 20, img: '/quiz-img/tebak-telinga.jpg', imgAns: '/quiz-img/tebak-telinga-jawaban.jpg', wajib: true },
+  { type: 'PG', text: 'Hidung siapakah ini?', options: ['Raisa', 'Dian Sastrowardoyo', 'Chelsea Islan', 'Pevita Pearce'], answer: 1, time: 20, img: '/quiz-img/tebak-hidung.jpg', imgAns: '/quiz-img/tebak-hidung-jawaban.jpg', wajib: true }
+];
+const batch = (n, questions) => ({ id: `builtin-icebreak-batch-${n}`, version: 3, title: `Ice Breaking Batch ${n} (Jebakan)`, questions: [...questions, ...TEBAK] });
 // Tiap batch 15 soal: 8 jebakan (20 detik), 4 pengetahuan umum (15 detik), 3 benar/salah (15 detik).
 export const ICEBREAK_BATCHES = [
   batch(1, [

@@ -51,7 +51,7 @@ const MOUNTS = [
 ];
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json',
   '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json'
 };
 
@@ -149,7 +149,7 @@ const server = http.createServer(async (req, res) => {
 
 const game = new GameServer({ verifyHost: verifyHostToken });
 if (!AUTH_ON) console.log('PERINGATAN: HOST_PASSWORD belum diisi, halaman host terbuka tanpa login.');
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1024 * 1024 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 * 1024 });
 wss.on('connection', ws => {
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });

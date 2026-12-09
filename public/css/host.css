@@ -224,3 +224,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 .sound-btn{cursor:pointer;font-size:18px!important;line-height:1}
 .sound-btn.off{opacity:.6}
 .lobby-head .sound-btn{margin-left:auto;margin-right:12px;font-size:22px!important;padding:8px 12px}
+
+.qimg{position:relative;margin:6px auto 8px;display:inline-block}
+.qimg img{display:block;max-height:30vh;max-width:100%;border-radius:12px;border:4px solid #8b5a2b;box-shadow:0 4px 0 #6b4220;background:#fff}
+.qimg.ans img{border-color:#1d8f4e;box-shadow:0 4px 0 #1d8f4e;animation:pop .4s ease}
+.qimg-tag{position:absolute;top:-10px;right:-10px;background:#e76f51;color:#fff;font-weight:900;border-radius:10px;padding:2px 8px;font-size:14px}
+.qimg.ans .qimg-tag{background:#2ecc71}
+
+.q-imgs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.img-slot{display:flex;align-items:center;gap:6px;background:#0f1430;border:1px dashed var(--line);border-radius:8px;padding:4px 6px}
+.img-slot img{height:52px;border-radius:6px}
+.wajib-tag{font-size:12px;font-weight:800;color:#ffd166}

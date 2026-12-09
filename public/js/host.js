@@ -238,11 +238,20 @@ function onQuestion(m) {
   box.classList.toggle('bonus', !!m.bonus);
   if (m.bonus && m.status !== 'reveal') feed('⭐ <b>SOAL BONUS!</b> Jawab cepat & benar = lari 5 langkah!', true);
   $('#q-text').textContent = m.text;
+  setQImg(m.img, false);
   qLimit = m.limit * 1000; qDeadline = performance.now() + m.remain;
   qOptsCount = m.options.length;
   $('#q-opts').innerHTML = m.options.map((o, i) => `<span data-i="${i}"><i>${m.type === 'BS' ? (i ? '✖' : '✔') : 'ABCD'[i]}</i>${esc(o)}</span>`).join('');
 }
+// gambar soal: teka-teki saat soal berjalan, gambar asli saat jawaban dibuka
+function setQImg(src, answer) {
+  const box = $('#q-img');
+  box.classList.toggle('hidden', !src);
+  box.classList.toggle('ans', !!answer);
+  if (src) { box.querySelector('img').src = src; $('#q-img-tag').textContent = answer ? '✨ Jawabannya!' : '❓ Tebak!'; }
+}
 function onReveal(m) {
+  if (m.imgAns) setQImg(m.imgAns, true);
   musicLevel(1);
   questionOpen = false;
   $('#qbox').classList.add('reveal');

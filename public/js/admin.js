@@ -172,6 +172,34 @@ function renderEditor() {
   $('#btn-template').onclick = downloadTemplate;
 }
 
+// slot gambar: pratinjau + tombol pilih/hapus. Gambar dikecilkan & disimpan di browser ini.
+function imgSlot(x, key, label) {
+  const v = x[key];
+  return `<div class="img-slot">${v ? `<img src="${v}" alt="">` : ''}
+    <label class="btn small ghost">${v ? 'Ganti' : label}<input type="file" accept="image/*" data-img="${key}" hidden></label>
+    ${v ? `<button class="icon-btn" data-imgdel="${key}" title="Hapus gambar">✕</button>` : ''}</div>`;
+}
+// kecilkan gambar ke maks 640 px (JPEG) supaya ringan dikirim ke HP peserta
+function shrinkImage(file, max = 640) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Gambar tidak bisa dibaca')); };
+    im.src = url;
+  });
+}
+async function onImgPick(e, q) {
+  const key = e.target.dataset.img, f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const i = +e.target.closest('.q-card').dataset.i;
+  try { q.questions[i][key] = await shrinkImage(f); touch(); renderQuestions(); }
+  catch (err) { toast(err.message); }
+}
+
 function questionHTML(x, i) {
   const err = validateQuestion(x);
   const opts = x.type === 'BS'
@@ -194,6 +222,11 @@ function questionHTML(x, i) {
     <textarea placeholder="Tulis pertanyaannya…" maxlength="300">${esc(x.text)}</textarea>
     <div class="opts">${opts}</div>
     ${x.type === 'PG' ? '<div class="muted small" style="margin-top:6px">Klik bulatan di kanan opsi untuk menandai jawaban benar.</div>' : ''}
+    <div class="q-imgs">
+      ${imgSlot(x, 'img', '🖼 Gambar soal (teka-teki)')}
+      ${imgSlot(x, 'imgAns', '✨ Gambar saat jawaban dibuka')}
+      ${x.wajib ? '<span class="wajib-tag">⭐ Soal wajib (selalu keluar)</span>' : ''}
+    </div>
     ${err ? `<div class="q-err">⚠ ${esc(err)}</div>` : ''}
   </div>`;
 }
@@ -211,6 +244,7 @@ function renderQuestions() {
     touch(); refreshCard(card, x);
   };
   list.onchange = e => {
+    if (e.target.dataset.img) return onImgPick(e, q);
     if (e.target.type !== 'radio') return;
     const card = e.target.closest('.q-card');
     const x = q.questions[+card.dataset.i];
@@ -219,6 +253,8 @@ function renderQuestions() {
     touch(); refreshCard(card, x);
   };
   list.onclick = e => {
+    const del = e.target.closest('[data-imgdel]');
+    if (del) { delete q.questions[+del.closest('.q-card').dataset.i][del.dataset.imgdel]; touch(); renderQuestions(); return; }
     const b = e.target.closest('[data-q]'); if (!b) return;
     const i = +b.closest('.q-card').dataset.i;
     if (b.dataset.q === 'del') q.questions.splice(i, 1);
@@ -378,7 +414,10 @@ async function restore(file) {
       questions: q.questions.filter(x => x && typeof x.text === 'string').map(x => ({
         type: x.type === 'BS' ? 'BS' : 'PG', text: x.text, time: x.time ?? null,
         options: x.type === 'BS' ? ['Benar', 'Salah'] : [0, 1, 2, 3].map(i => String((x.options || [])[i] ?? '')),
-        answer: Number.isInteger(x.answer) ? x.answer : 0
+        answer: Number.isInteger(x.answer) ? x.answer : 0,
+        ...(typeof x.img === 'string' && x.img.startsWith('data:image/') ? { img: x.img } : {}),
+        ...(typeof x.imgAns === 'string' && x.imgAns.startsWith('data:image/') ? { imgAns: x.imgAns } : {}),
+        ...(x.wajib ? { wajib: true } : {})
       }))
     }));
     if (!clean.length) throw new Error();
