@@ -20,7 +20,7 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 | Langkah per soal (diubah 2 Des 2026) | **Benar & cepat** (sisa waktu ≥ 50%) = **3 langkah**, **benar tapi lebih lambat** = **2 langkah**, **salah** = **1 langkah** (tetap maju pelan), **tidak menjawab** = diam |
 | Soal bonus ⭐ | ±1 dari 5 soal (acak, tidak pernah soal pertama, tidak berurutan) jadi **soal bonus**: benar & cepat = **5 langkah** dan **poin dobel**. Diumumkan di layar host & HP |
 | Tidak menjawab | **Diam di tempat, tidak pernah mundur.** Karakter geleng-geleng kepala |
-| Jumlah soal | **20 soal per sesi** (bisa diatur host) |
+| Jumlah soal | **15 soal per sesi** (default, diubah 9 Des 2026; bisa diatur host). Kalau kuis punya soal lebih sedikit, sesi memakai semua soal kuis tanpa mengulang |
 | Jarak ke ayam | **30 langkah** (bisa diatur host) |
 | Menang | Yang sampai ke ayam = menangkap ayam. Urutan menangkap = urutan juara |
 | Akhir game | **Game berakhir begitu 5 orang menangkap ayam**, lalu muncul **scene juara 1–5** dan leaderboard. Game juga berakhir kalau soal habis atau semua pemain sudah menangkap ayamnya |
@@ -61,7 +61,7 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 ### Pengaturan host (panel admin)
 | Pengaturan | Default | Pilihan |
 |---|---|---|
-| Jumlah soal | 20 | 5–40 |
+| Jumlah soal | 15 | 5–40 |
 | Jarak ke ayam | 30 langkah | 15–60 |
 | Jumlah juara (game berakhir) | 5 | 1–10 |
 | Waktu default per soal | 15 detik | 5–60 (per soal bisa diatur sendiri) |
@@ -152,3 +152,9 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 - **HP peserta:** efek saja, tanpa lagu (supaya puluhan HP tidak saling tumpuk): klik jawaban, benar (naik), salah (turun), telat, bonus, tik hitung mundur, fanfare saat menangkap ayam.
 - Tombol 🔊/🔇 di host (lobby & pojok kiri atas permainan) dan di HP (strip info); pilihan diingat browser.
 - Browser hanya mengizinkan suara setelah ada klik/sentuhan pertama; di host itu otomatis terjadi saat klik "▶ Main".
+
+## 12. Kuis bawaan Ice Breaking Batch 1–5 & default 15 soal (9 Des 2026)
+
+- 5 batch × 15 soal untuk mahasiswa sampai dewasa (8 jebakan 20 detik, 4 pengetahuan umum 15 detik, 3 benar/salah 15 detik), muncul otomatis di panel host sebagai "Ice Breaking Batch 1–5 (Jebakan)". Data di `public/js/sample-quiz.js`.
+- Default jumlah soal per sesi jadi **15**. Kalau kuis punya soal lebih sedikit dari pengaturan, sesi memakai semua soal kuis tanpa mengulang.
+- Versi Balapan Kuis memakai batch yang sama + 5 soal tambahan per batch (jadi 20).

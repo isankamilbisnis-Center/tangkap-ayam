@@ -1,14 +1,14 @@
 // Panel admin: kelola kuis (disimpan di browser), editor soal, import Excel/Google Sheet.
-import { SAMPLE_QUIZ, ICEBREAKING_QUIZ } from './sample-quiz.js';
+import { SAMPLE_QUIZ, ICEBREAKING_QUIZ, ICEBREAK_BATCHES } from './sample-quiz.js';
 
 // Kuis bawaan yang ditambahkan otomatis sekali ke panel host.
 // Kalau host menghapusnya, kuis itu tidak akan muncul lagi.
-const BUILTINS = [ICEBREAKING_QUIZ];
+const BUILTINS = [...ICEBREAK_BATCHES.slice().reverse(), ICEBREAKING_QUIZ];
 const BKEY = 'ta_builtins_added_v1';
 
 const KEY = 'ta_quizzes_v1';
-const SKEY = 'ta_settings_v1';
-const DEFAULT_SETTINGS = { total: 20, dist: 30, winners: 5, time: 15 };
+const SKEY = 'ta_settings_v2';
+const DEFAULT_SETTINGS = { total: 15, dist: 30, winners: 5, time: 15 };
 export const neededQuestions = s => s.total;
 const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -120,10 +120,9 @@ async function startPlay(q) {
   const settings = loadSettings();
   const need = neededQuestions(settings);
   const skipped = q.questions.length - valid.length;
-  if (skipped || valid.length < need) {
+  if (skipped) {
     const notes = [];
     if (skipped) notes.push(`${skipped} soal belum lengkap dan akan dilewati.`);
-    if (valid.length < need) notes.push(`Soal siap ${valid.length}, butuh ${need} soal per sesi. Sebagian soal akan muncul lagi.`);
     const go = await modal(`<h3>Cek dulu</h3><ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`,
       [{ label: 'Batal', cls: 'ghost', value: false }, { label: 'Tetap main', value: true }]);
     if (!go) return;

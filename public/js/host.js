@@ -135,7 +135,7 @@ function onMsg(m) {
       roomInfo = m;
       sessionStorage.setItem(SESSION, JSON.stringify({ pin: m.pin, hostToken: m.hostToken }));
       $('#lobby-title').textContent = m.title;
-      $('#lobby-sub').textContent = `${m.count} soal di bank • ${m.settings.total} soal per sesi • ayam di ${m.settings.dist} langkah • selesai setelah ${m.settings.winners} orang dapat ayam • ${m.settings.time} dtk/soal`;
+      $('#lobby-sub').textContent = `${m.count} soal di bank • ${Math.min(m.settings.total, m.count)} soal per sesi • ayam di ${m.settings.dist} langkah • selesai setelah ${m.settings.winners} orang dapat ayam • ${m.settings.time} dtk/soal`;
       $('#p-max').textContent = m.max;
       renderJoin();
       if (!m.resumed) show('v-lobby');

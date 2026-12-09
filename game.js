@@ -87,7 +87,7 @@ export class GameServer {
       if (!quiz) return this.send(ws, { t: 'error', msg: 'Kuis tidak punya soal yang valid.' });
       const st = m.settings || {};
       const settings = {
-        total: clamp(Math.round(+st.total || 20), 5, 40),    // jumlah soal per sesi
+        total: clamp(Math.round(+st.total || 15), 5, 40),    // jumlah soal per sesi
         dist: clamp(Math.round(+st.dist || 30), 15, 60),     // jarak ke ayam (langkah)
         winners: clamp(Math.round(+st.winners || 5), 1, 10), // game berakhir setelah sekian orang menangkap ayam
         time: clamp(Math.round(+st.time || 15), 5, 60)
@@ -278,7 +278,8 @@ export class GameServer {
     for (const p of [...room.players.values()]) if (!p.connected) room.players.delete(p.id);
     if (room.players.size === 0) return this.toHost(room, { t: 'error', msg: 'Belum ada pemain yang masuk.' });
     for (const p of room.players.values()) this.resetPlayer(p);
-    room.totalQ = room.settings.total;
+    // kalau kuis punya soal lebih sedikit dari pengaturan, sesi memakai semua soal kuis (tanpa mengulang)
+    room.totalQ = Math.min(room.settings.total, room.quiz.questions.length);
     room.winnersTarget = Math.min(room.settings.winners, room.players.size);
     room.bonusSet = this.pickBonus(room.totalQ);
     room.hold = false;
