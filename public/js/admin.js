@@ -35,9 +35,13 @@ function load() {
   let added;
   try { added = JSON.parse(localStorage.getItem(BKEY) || '[]'); } catch { added = []; }
   for (const b of BUILTINS) {
-    if (added.includes(b.id)) continue;
-    if (!quizzes.some(q => q.id === b.id)) quizzes.unshift({ id: b.id, title: b.title, questions: structuredClone(b.questions), updatedAt: Date.now() });
-    added.push(b.id);
+    // kuis bawaan yang sudah diperbarui (version naik) menggantikan isi versi lama yang tersimpan di browser
+    const tag = b.version ? b.id + "@" + b.version : b.id;
+    if (added.includes(tag)) continue;
+    const old = quizzes.find(q => q.id === b.id);
+    if (old && b.version) { old.title = b.title; old.questions = structuredClone(b.questions); old.updatedAt = Date.now(); }
+    else if (!old && !added.includes(b.id)) quizzes.unshift({ id: b.id, title: b.title, questions: structuredClone(b.questions), updatedAt: Date.now() });
+    added.push(tag);
   }
   localStorage.setItem(BKEY, JSON.stringify(added));
   persist();

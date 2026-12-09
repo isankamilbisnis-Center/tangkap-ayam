@@ -158,3 +158,5 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 - 5 batch × 15 soal untuk mahasiswa sampai dewasa (8 jebakan 20 detik, 4 pengetahuan umum 15 detik, 3 benar/salah 15 detik), muncul otomatis di panel host sebagai "Ice Breaking Batch 1–5 (Jebakan)". Data di `public/js/sample-quiz.js`.
 - Default jumlah soal per sesi jadi **15**. Kalau kuis punya soal lebih sedikit dari pengaturan, sesi memakai semua soal kuis tanpa mengulang.
 - Versi Balapan Kuis memakai batch yang sama + 5 soal tambahan per batch (jadi 20).
+
+- **9 Des 2026 (v2):** semua soal jebakan di batch 1–5 diganti dengan soal buatan sendiri berkonteks sehari-hari Indonesia (cilok, grup WA, antrean bank, angkot, diskon, dll.), bukan teka-teki klasik yang beredar di internet. Soal pengetahuan umum & benar/salah tetap. Panel host otomatis mengganti batch versi lama yang tersimpan di browser.
