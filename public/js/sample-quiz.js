@@ -64,17 +64,20 @@ export const SAMPLE_QUIZ = {
   ]
 };
 
-// ---------------- 5 batch "Ice Breaking" (mahasiswa–dewasa) ----------------
+// ---------------- 7 batch "Ice Breaking" (mahasiswa–dewasa) ----------------
 // Soal jebakan v2 (9 Des 2026): buatan sendiri dengan konteks sehari-hari, bukan teka-teki klasik yang beredar di internet.
 const J = (text, options, answer) => PG(text, options, answer, 20);
 const U = (text, options, answer) => PG(text, options, answer, 15);
 const B = (text, benar) => BS(text, benar, 15);
-// 2 soal tebak gambar, WAJIB keluar di setiap sesi (posisinya diacak). Gambar di /quiz-img/.
+// 4 soal tebak gambar, WAJIB di setiap sesi pada nomor 3, 5, 8, dan 10 (field pos). Gambar di /quiz-img/.
+const T = (pos, text, options, answer, nama) => ({ type: 'PG', text, options, answer, time: 20, img: `/quiz-img/tebak-${nama}.jpg`, imgAns: `/quiz-img/tebak-${nama}-jawaban.jpg`, wajib: true, pos });
 const TEBAK = [
-  { type: 'PG', text: 'Telinga siapakah ini?', options: ['Armand Maulana', 'Duta Sheila On 7', 'Ariel NOAH', 'Pasha Ungu'], answer: 2, time: 20, img: '/quiz-img/tebak-telinga.jpg', imgAns: '/quiz-img/tebak-telinga-jawaban.jpg', wajib: true },
-  { type: 'PG', text: 'Hidung siapakah ini?', options: ['Raisa', 'Dian Sastrowardoyo', 'Chelsea Islan', 'Pevita Pearce'], answer: 1, time: 20, img: '/quiz-img/tebak-hidung.jpg', imgAns: '/quiz-img/tebak-hidung-jawaban.jpg', wajib: true }
+  T(3, 'Telinga siapakah ini?', ['Armand Maulana', 'Duta Sheila On 7', 'Ariel NOAH', 'Pasha Ungu'], 2, 'telinga'),
+  T(5, 'Hewan apakah ini?', ['Komodo mini habis diet', 'Katak / Kodok', 'Iguana masuk angin', 'Anak buaya lagi jongkok'], 1, 'katak'),
+  T(8, 'Hidung siapakah ini?', ['Raisa', 'Dian Sastrowardoyo', 'Chelsea Islan', 'Pevita Pearce'], 1, 'hidung'),
+  T(10, 'Hewan apakah ini?', ['Kuda pakai piyama', 'Harimau lagi jogging', 'Zebra', 'Tapir salah kostum'], 2, 'zebra')
 ];
-const batch = (n, questions) => ({ id: `builtin-icebreak-batch-${n}`, version: 3, title: `Ice Breaking Batch ${n} (Jebakan)`, questions: [...questions, ...TEBAK] });
+const batch = (n, questions) => ({ id: `builtin-icebreak-batch-${n}`, version: 4, title: `Ice Breaking Batch ${n} (Jebakan)`, questions: [...questions, ...TEBAK] });
 // Tiap batch 15 soal: 8 jebakan (20 detik), 4 pengetahuan umum (15 detik), 3 benar/salah (15 detik).
 export const ICEBREAK_BATCHES = [
   batch(1, [
@@ -161,5 +164,39 @@ export const ICEBREAK_BATCHES = [
     B("Kota Bandung dijuluki \"Paris van Java\".", true),
     U("Jumlah besar sudut dalam sebuah segitiga adalah…", ["90 derajat","180 derajat","270 derajat","360 derajat"], 1),
     J("Kamu tidur 8 jam setiap hari. Selama 30 hari, total waktu tidurmu sama dengan berapa hari penuh?", ["8 hari","10 hari","12 hari","30 hari"], 1)
+  ]),
+  batch(6, [
+    J("Abang ojol bilang \"5 menit lagi\" pukul 19.00, lalu mengulangnya tiap 5 menit sampai total 4 kali. Dia baru muncul tepat 5 menit setelah ucapan terakhir. Pukul berapa dia sampai?", ["19.05 (versi abangnya)","19.15","19.20","Habis lebaran"], 2),
+    U("Kesenian Reog berasal dari daerah…", ["Banyuwangi","Ponorogo","Madiun","Kediri"], 1),
+    J("Dodi memanggul galon KOSONG ukuran 19 liter ke lantai 3 kosan sambil ngos-ngosan seperti pahlawan. Berapa liter air yang dia bawa?", ["19 liter","18,5 liter","0 liter","19 liter keringat"], 2),
+    B("Paus biru adalah hewan terbesar yang masih hidup di Bumi.", true),
+    J("Saat baterai HP tinggal 5%, kamu screenshot layarnya. Besoknya baterai sudah 100%, lalu kamu buka screenshot itu. Angka baterai DI DALAM gambar menunjukkan…", ["100%","5%","95%","Kasihan, tolong dicas"], 1),
+    U("Ibu kota negara Thailand adalah…", ["Hanoi","Manila","Bangkok","Phnom Penh"], 2),
+    J("Pulang kondangan, kamu memakai sandal KIRI milikmu dan sandal KANAN milik Pak RT. Pak RT pasrah memakai dua sandal yang tersisa. Apa yang dia pakai?", ["Dua sandal kiri","Kiri milik Pak RT dan kanan milikmu","Dua sandal kanan","Sepatu, karena trauma"], 1),
+    J("Paket COD-mu Rp47.000. Kurir tidak punya uang kecil, jadi kamu menyerahkan Rp50.000 ditambah Rp2.000. Berapa kembalian yang harus dia kasih?", ["Rp3.000","Rp5.000","Rp2.000","Ikhlasin aja, Kak"], 1),
+    B("Ibu kota negara Turki adalah Istanbul.", false),
+    U("Sungai terpanjang di Indonesia adalah…", ["Musi","Mahakam","Kapuas","Bengawan Solo"], 2),
+    J("Rapat Zoom dijadwalkan 60 menit. 10 menit habis buat \"suara saya kedengeran nggak?\", 10 menit lagi buat salah share screen, tapi rapat tetap selesai tepat waktu. Berapa menit rapatnya berlangsung?", ["40 menit","60 menit","80 menit","Selamanya"], 1),
+    J("Temanmu kirim voice note 4 menit. Kamu putar dengan kecepatan 2x, tidak paham, lalu putar ulang sekali lagi tetap 2x. Total berapa menit hidupmu terpakai?", ["2 menit","4 menit","8 menit","Mending ditelepon"], 1),
+    B("Pada kuda laut, yang mengandung dan melahirkan anak adalah si jantan.", true),
+    U("Planet yang paling dekat dengan Matahari adalah…", ["Venus","Merkurius","Mars","Bumi"], 1),
+    J("Kamu menghabiskan semua daging dari 10 tusuk sate dengan penuh penghayatan. Berapa tusuk yang tersisa di piringmu?", ["0","10","40","Ikut ketelan semua"], 1)
+  ]),
+  batch(7, [
+    J("Deadline tugas Jumat pukul 23.59. Dosen berbaik hati menambah waktu 2×24 jam. Kamu tetap setor 1 menit SETELAH deadline baru. Kapan kamu setor?", ["Minggu 00.00","Senin 00.00","Senin 23.59","Semester depan"], 1),
+    U("Ibu kota negara Kanada adalah…", ["Toronto","Vancouver","Ottawa","Montreal"], 2),
+    J("Pukul 19.00 kamu kirim \"otw\" padahal belum mandi. Mandi 15 menit, dandan 20 menit, lalu perjalanan 25 menit. Pukul berapa kamu benar-benar sampai?", ["19.25","20.00","19.00, kan sudah otw","19.35"], 1),
+    B("Bunga Rafflesia arnoldii mekar sepanjang tahun tanpa pernah layu.", false),
+    J("Warung berjarak 100 langkah dari kos. Kamu butuh sabun, odol, dan sampo, tapi tiap sampai warung cuma ingat SATU barang lalu pulang dulu. Berapa langkah sampai ketiganya ada di kos?", ["300","600","200","Mending ngekos di warung"], 1),
+    U("Tari Kecak berasal dari daerah…", ["Bali","Jawa Timur","Lombok","Aceh"], 0),
+    J("Kamu sendirian di lift dan memencet tombol lantai 5 sebanyak 7 kali biar cepat sampai. Berapa kali lift berhenti di lantai 5?", ["7 kali","35 kali","1 kali","Liftnya tersinggung, 0"], 2),
+    J("Katanya diet: kamu pesan nasi setengah porsi. Lalu kamu nambah \"setengah aja\" sebanyak 3 kali. Total nasi yang masuk perut?", ["Setengah porsi","1,5 porsi","2 porsi","Tetap diet, kan setengah"], 2),
+    B("Antartika, benua es itu, tergolong gurun terluas di dunia.", true),
+    U("Vitamin yang dibentuk kulit dengan bantuan sinar matahari adalah vitamin…", ["A","B","C","D"], 3),
+    J("Doi \"sedang mengetik…\" selama 3 menit penuh. Kamu sudah deg-degan, lalu yang masuk cuma: \"ok\". Berapa huruf yang kamu terima?", ["180","2","3","Ribuan, tersirat"], 1),
+    J("Chargermu dipinjam Beni, lalu Beni meminjamkannya ke Caca. Saat HP-mu sekarat, kamu \"pinjam\" charger itu dari Caca. Sebenarnya charger siapa yang kamu pinjam?", ["Punya Caca","Punya Beni","Punyamu sendiri","Punya PLN"], 2),
+    B("Sidik jari koala sangat mirip dengan sidik jari manusia.", true),
+    U("Ada berapa warna pada urutan pelangi yang biasa diajarkan di sekolah?", ["5","6","7","9"], 2),
+    J("Temanmu utang Rp100.000 dan mencicil Rp10.000 tiap tanggal 1, mulai 1 Januari tanpa pernah bolong. Tanggal berapa utangnya lunas?", ["1 November","1 Oktober","1 Desember","Saat kamu lupa"], 1)
   ])
 ];

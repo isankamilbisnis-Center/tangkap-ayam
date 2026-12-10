@@ -24,7 +24,7 @@ export function stepsFor(correct, frac, bonus) { return !correct ? 1 : frac >= 0
 const IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const PATH_RE = /^\/quiz-img\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/;   // gambar bawaan di folder public/quiz-img
 const cleanImg = v => typeof v === 'string' && v.length < 800000 && (IMG_RE.test(v) || PATH_RE.test(v)) ? v : null;
-function withImg(q, x) { const img = cleanImg(x.img), imgAns = cleanImg(x.imgAns); if (img) q.img = img; if (imgAns) q.imgAns = imgAns; if (x.wajib === true) q.wajib = true; return q; }
+function withImg(q, x) { const img = cleanImg(x.img), imgAns = cleanImg(x.imgAns); if (img) q.img = img; if (imgAns) q.imgAns = imgAns; if (x.wajib === true) q.wajib = true; if (Number.isInteger(x.pos) && x.pos >= 1 && x.pos <= 300) q.pos = x.pos; return q; }
 
 function sanitizeQuiz(q) {
   if (!q || typeof q !== 'object' || !Array.isArray(q.questions)) return null;
@@ -48,6 +48,19 @@ function sanitizeQuiz(q) {
     }
   }
   return out.length ? { title: str(q.title, 80) || 'Kuis', questions: out } : null;
+}
+
+// soal ber-"pos" (mis. tebak gambar) ditaruh tepat di nomor itu; nomor lain diisi acak dari "rest"
+function placePinned(qs, wajib, rest, len) {
+  const slots = new Array(len).fill(null), loose = [];
+  for (const i of wajib) {
+    const at = (qs[i].pos || 0) - 1;
+    if (at >= 0 && at < len && slots[at] === null) slots[at] = i;
+    else if (!qs[i].pos) loose.push(i);
+  }
+  const fill = shuffle([...loose, ...rest]);
+  for (let k = 0; k < len && fill.length; k++) if (slots[k] === null) slots[k] = fill.pop();
+  return slots.filter(i => i !== null);
 }
 
 export class GameServer {
@@ -329,11 +342,12 @@ export class GameServer {
   }
 
   // susunan soal satu sesi: soal wajib selalu ikut, sisanya diambil dari antrean acak tanpa pengulangan
-  // (antrean berlanjut antar-ronde, baru diulang kalau bank soal habis). Urutan akhirnya diacak.
+  // (antrean berlanjut antar-ronde, baru diulang kalau bank soal habis). Urutan akhirnya diacak, kecuali soal ber-"pos" yang tepat di nomornya.
   buildSession(room) {
     const qs = room.quiz.questions;
-    const wajib = qs.map((q, i) => q.wajib ? i : -1).filter(i => i >= 0).slice(0, room.totalQ);
-    const others = qs.map((q, i) => q.wajib ? -1 : i).filter(i => i >= 0);
+    const wajib = qs.map((q, i) => q.wajib || q.pos ? i : -1).filter(i => i >= 0)
+      .filter(i => !qs[i].pos || qs[i].pos <= room.totalQ).slice(0, room.totalQ);
+    const others = qs.map((q, i) => q.wajib || q.pos ? -1 : i).filter(i => i >= 0);
     const pick = [];
     while (pick.length < room.totalQ - wajib.length && others.length) {
       if (!room.queue.length) room.queue = shuffle(others.slice());
@@ -341,7 +355,7 @@ export class GameServer {
       if (!pick.includes(i)) pick.push(i);
       else if (pick.length >= others.length) break;
     }
-    return shuffle([...wajib, ...pick]);
+    return placePinned(qs, wajib, pick, wajib.length + pick.length).reverse(); // dipakai dengan pop()
   }
 
   nextQuestion(room, now) {

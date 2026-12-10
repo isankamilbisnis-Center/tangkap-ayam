@@ -225,7 +225,7 @@ function questionHTML(x, i) {
     <div class="q-imgs">
       ${imgSlot(x, 'img', '🖼 Gambar soal (teka-teki)')}
       ${imgSlot(x, 'imgAns', '✨ Gambar saat jawaban dibuka')}
-      ${x.wajib ? '<span class="wajib-tag">⭐ Soal wajib (selalu keluar)</span>' : ''}
+      ${x.wajib ? `<span class="wajib-tag">⭐ Soal wajib (selalu keluar${x.pos ? `, di nomor ${x.pos}` : ''})</span>` : ''}
     </div>
     ${err ? `<div class="q-err">⚠ ${esc(err)}</div>` : ''}
   </div>`;
@@ -417,7 +417,8 @@ async function restore(file) {
         answer: Number.isInteger(x.answer) ? x.answer : 0,
         ...(typeof x.img === 'string' && x.img.startsWith('data:image/') ? { img: x.img } : {}),
         ...(typeof x.imgAns === 'string' && x.imgAns.startsWith('data:image/') ? { imgAns: x.imgAns } : {}),
-        ...(x.wajib ? { wajib: true } : {})
+        ...(x.wajib ? { wajib: true } : {}),
+        ...(Number.isInteger(x.pos) ? { pos: x.pos } : {})
       }))
     }));
     if (!clean.length) throw new Error();

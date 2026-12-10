@@ -166,3 +166,9 @@ Terakhir diperbarui: 2 Des 2026 (upgrade tampilan: karakter 3D beranimasi, kamer
 - Soal bisa punya **gambar teka-teki** (tampil saat soal berjalan) dan **gambar jawaban** (tampil setelah dijawab / saat kunci jawaban dibuka). Di editor panel host ada tombol "🖼 Gambar soal" dan "✨ Gambar saat jawaban dibuka"; gambar otomatis dikecilkan (maks 640 px) dan disimpan di browser host, ikut di backup/restore.
 - **Soal wajib**: soal bertanda wajib pasti keluar di setiap sesi (posisinya diacak), tidak ikut tersisih saat soal dipilih acak.
 - Kuis bawaan Ice Breaking Batch 1–5 sekarang berisi 2 soal tebak gambar wajib: "Telinga siapakah ini?" (Ariel NOAH) dan "Hidung siapakah ini?" (Dian Sastrowardoyo). Foto dari pemilik project; wajah diblur kecuali telinga/hidung. File di `public/quiz-img/`.
+
+## Batch 6-7 & tebak gambar di nomor 3, 5, 8, 10 (10 Des 2026)
+
+- Tambah Ice Breaking Batch 6 dan 7 (komposisi sama dengan batch lain, soal jebakan buatan sendiri bergaya receh).
+- Semua batch (1-7) punya 4 soal tebak gambar: nomor 3 telinga, 5 katak, 8 hidung, 10 zebra. Soal lama tidak ada yang dihapus. `version` batch = 4.
+- Field soal `pos` = nomor urut tetap dalam satu sesi. Server (`game.js`) menaruhnya tepat di nomor itu; kalau sesi lebih pendek dari nomornya, soal itu tidak keluar.
