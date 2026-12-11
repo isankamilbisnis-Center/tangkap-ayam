@@ -69,15 +69,15 @@ export const SAMPLE_QUIZ = {
 const J = (text, options, answer) => PG(text, options, answer, 20);
 const U = (text, options, answer) => PG(text, options, answer, 15);
 const B = (text, benar) => BS(text, benar, 15);
-// 4 soal tebak gambar, WAJIB di setiap sesi pada nomor 3, 5, 8, dan 10 (field pos). Gambar di /quiz-img/.
+// 4 soal tebak gambar, WAJIB di setiap sesi, di nomor 4, 6, 8, dan 10 (field pos). Gambar di /quiz-img/.
 const T = (pos, text, options, answer, nama) => ({ type: 'PG', text, options, answer, time: 20, img: `/quiz-img/tebak-${nama}.jpg`, imgAns: `/quiz-img/tebak-${nama}-jawaban.jpg`, wajib: true, pos });
 const TEBAK = [
-  T(3, 'Telinga siapakah ini?', ['Armand Maulana', 'Duta Sheila On 7', 'Ariel NOAH', 'Pasha Ungu'], 2, 'telinga'),
-  T(5, 'Hewan apakah ini?', ['Komodo mini habis diet', 'Katak / Kodok', 'Iguana masuk angin', 'Anak buaya lagi jongkok'], 1, 'katak'),
+  T(4, 'Telinga siapakah ini?', ['Armand Maulana', 'Duta Sheila On 7', 'Ariel NOAH', 'Pasha Ungu'], 2, 'telinga'),
+  T(6, 'Hewan apakah ini?', ['Kodok', 'Singa', 'Dinosaurus', 'Kucing'], 2, 'katak'),
   T(8, 'Hidung siapakah ini?', ['Raisa', 'Dian Sastrowardoyo', 'Chelsea Islan', 'Pevita Pearce'], 1, 'hidung'),
-  T(10, 'Hewan apakah ini?', ['Kuda pakai piyama', 'Harimau lagi jogging', 'Zebra', 'Tapir salah kostum'], 2, 'zebra')
+  T(10, 'Hewan apakah ini?', ['Kuda', 'Sapi', 'Zebra', 'Kambing'], 2, 'zebra')
 ];
-const batch = (n, questions) => ({ id: `builtin-icebreak-batch-${n}`, version: 4, title: `Ice Breaking Batch ${n} (Jebakan)`, questions: [...questions, ...TEBAK] });
+const batch = (n, questions) => ({ id: `builtin-icebreak-batch-${n}`, version: 5, title: `Ice Breaking Batch ${n} (Jebakan)`, questions: [...questions, ...TEBAK] });
 // Tiap batch 15 soal: 8 jebakan (20 detik), 4 pengetahuan umum (15 detik), 3 benar/salah (15 detik).
 export const ICEBREAK_BATCHES = [
   batch(1, [

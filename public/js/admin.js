@@ -39,7 +39,13 @@ function load() {
     const tag = b.version ? b.id + "@" + b.version : b.id;
     if (added.includes(tag)) continue;
     const old = quizzes.find(q => q.id === b.id);
-    if (old && b.version) { old.title = b.title; old.questions = structuredClone(b.questions); old.updatedAt = Date.now(); }
+    if (old && b.version) {
+      // dari versi 3/4 ke atas cuma soal tebak gambar bawaan yang diganti, supaya editan soal lain di browser tidak hilang
+      const tebak = x => (x.img || '').startsWith('/quiz-img/tebak-');
+      if (added.some(t => t === b.id + '@3' || t === b.id + '@4')) old.questions = [...old.questions.filter(x => !tebak(x)), ...structuredClone(b.questions.filter(tebak))];
+      else { old.title = b.title; old.questions = structuredClone(b.questions); }
+      old.updatedAt = Date.now();
+    }
     else if (!old && !added.includes(b.id)) quizzes.unshift({ id: b.id, title: b.title, questions: structuredClone(b.questions), updatedAt: Date.now() });
     added.push(tag);
   }
